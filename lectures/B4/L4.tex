@@ -262,7 +262,7 @@
 \[
 y(t) = \int x(\tau) k(t-\tau)d\tau = (x*k)(t)
 \]
-\item Inutuition: "Weighting together two functions"
+\item Intuition: "Weighting together two functions"
 \item In a convolutional layer:
 \begin{enumerate}
 \item $x(t)$: Input
@@ -292,8 +292,9 @@ Y(i,j) = (X * K)(i,j) = \sum_{m} \sum_{n} X(m, n) K(i-m, j-n)
 \pause
 \item Sometimes the \uured{cross-correlation} is called convolution:
 \[
-Y(i,j) = (X * K)(i, j) = \sum_{m} \sum_{n} X(m, n) K(i+m, j+n)
+Y(i,j) = \sum_{u=1}^{m}\sum_{v=1}^{m}X(i+u-1,j+v-1)K(u,v)
 \]
+Here the $m\times m$ kernel slides without being flipped, with stride 1 and no padding.
 \begin{enumerate}
 \item $X(i,j)$: Input (2D)
 \item $K(i,j)$: Kernel, \uured{filter}, "feature" (2D)
@@ -351,7 +352,7 @@ Y=
   \begin{bmatrix}
     0 & 0 & 2 & 0 \\
     0 & 0 & 2 & 0 \\
-    0 & 1 & 2 & 0
+    0 & 1 & 1 & 0
   \end{bmatrix}\,,
 \]
 }
@@ -360,7 +361,7 @@ Y=
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.95\textwidth]{fig/Fig_10_4_BB.png}
-\caption{Edge Detections (Bishop and Bishop, 2024, Fig. 10.4)}
+\caption{Edge detection (Bishop and Bishop, 2024, Fig. 10.4)}
 \end{figure}
 }
 
@@ -381,7 +382,7 @@ Y=
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.8\textwidth]{fig/DL_fig_9_7_conv_layer.png}
-\caption{Convolution layer (Goodfellow et al, 2018, Fig. 9.7)}
+\caption{Convolution layer (Goodfellow et al., 2017, Fig. 9.7)}
 \end{figure}
 }
 
@@ -420,8 +421,8 @@ Y=
 \pause
 \item {\color{uured} Parameters}:
 \begin{itemize}
-\item $N$ filters/kernels of size $m\times m$
-\item $N$ bias terms (one per filter)
+\item $N$ filters of size $m\times m\times C_{\mathrm{in}}$, each spanning all input channels
+\item $N$ bias terms (one per filter), giving $N(m^2C_{\mathrm{in}}+1)$ parameters
 \end{itemize}
 \pause
 \item {\color{uured} Activation functions}: Applied element wise on feature maps
@@ -459,14 +460,14 @@ Y=
 \frame{\frametitle{Stride}
 
 \begin{itemize}
-\item {\color{uured} Skip} every $n$th pixel
+\item Stride $s$ moves the filter $s$ pixels between positions
 \item Reduces the computations
 \end{itemize}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.8\textwidth]{fig/DLR_fig_5_7_2g2_stride.png}
-\caption{Strides (Chollet and Allaire (2018), Fig. 5.5, 5.6)}
+\caption{Strides (Chollet and Allaire, 2018, Fig. 5.7)}
 \end{figure}
 }
 
@@ -554,7 +555,7 @@ Y=
 \end{enumerate}
 \item Example: a 1 megapixel, single channel, image ($1000 \times 1000$ pixels)
 \begin{enumerate}
-\item Dense network with 100 nodes: {\color{uured} 100M} parameters
+\item Dense network with 100 nodes: approximately {\color{uured} 100M} parameters
 \item CNN network with 100 $3\times 3$ filters: {\color{uured} 1000} parameters \\(900 from filters, 100 bias terms)
 \end{enumerate}
 \end{itemize}
@@ -564,23 +565,22 @@ Y=
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.8\textwidth]{fig/DL_fig_9_7_conv_layer.png}
-\caption{Convolution layer (Goodfellow et al, 2018, Fig. 9.7)}
+\caption{Convolution layer (Goodfellow et al., 2017, Fig. 9.7)}
 \end{figure}
 }
 
 
 \frame{\frametitle{Detector stage}
 
+For output channel $o$, combine all input channels:
+\[
+h_o=\operatorname{ReLU}\left(\sum_{c=1}^{C_{\mathrm{in}}}X_c\star W_{c,o}+b_o\right).
+\]
 \begin{itemize}
-\item Remember, in feed-forward networks: $\mathbf{h} = \sigma(\mathbf{X W}  + b)$
-\item In CNN:
-\begin{enumerate}
-\item $\mathbf{W}$ is the filter\pause
-\item $\mathbf{X}$ is the input feature map\pause
-\item $\mathbf{X W}$ is the convolutional feature map ($X * W$)\pause
-\item $b$ is a bias (one per filter) \pause
-\item $\sigma$ is the activation function (usually a ReLU)
-\end{enumerate}
+\item $\star$ is the CNN cross-correlation operation.\pause
+\item $X_c$ is input channel $c$ and $W_{c,o}$ is its kernel for output channel $o$.\pause
+\item $b_o$ is one bias shared across all spatial positions in output channel $o$.\pause
+\item Apply ReLU elementwise to obtain the output feature map.
 \end{itemize}
 
 }
@@ -596,7 +596,7 @@ Y=
 \item Commonly a $2\times 2$ pooling kernel with stride 2
 \item {\color{uured} Why?} Reduce the size of feature map, but keep the activation\pause
 \item In Keras:\\
-\texttt{layer\_max\_pooling\_2d(pool\_size = c(2, 2))}(
+\texttt{layer\_max\_pooling\_2d(pool\_size = c(2, 2))}
 \end{itemize}
 
 }
