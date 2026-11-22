@@ -201,12 +201,12 @@
 
     \item \uured{Locality is ignored:}
     Nearby pixels are strongly correlated.
-    FFNNs treat all pixels as independent inputs.
+    Dense layers learn separate weights for each input position.
 
     \pause
 
     \item \uured{Missing invariances:}
-    Images contain translation/shift invariance.
+    For classification, we often want predictions to tolerate small shifts.
     MLPs must \emph{learn} this from data instead of building it in.
 
     \pause
@@ -224,23 +224,7 @@
 
 
 
-\begin{frame}{Pair discussion: Reusing a detector}
 
-\uured{Pairs, 1--2 minutes}
-
-An edge moves from the left side of an image to the right.
-
-\begin{itemize}
-\item How can a convolutional layer detect it in both places?
-\item Why might a Dense layer need more training examples?
-\end{itemize}
-
-\pause
-Convolution reuses the same filter across positions. A Dense layer learns
-separate weights for different positions, so it may need examples of the edge
-in more locations.
-
-\end{frame}
 
 \frame{\frametitle{How to train models for images?}
 
@@ -272,6 +256,51 @@ in more locations.
 \section{Convolution}
 \frame{\sectionpage}
 
+
+\frame{\frametitle{Convolution of images: Example}
+At each position, multiply matching entries of the image patch and kernel, then sum.
+\[
+X=
+  \begin{bmatrix}
+    0 & 0 & 0 & 1 & 1 \\
+    0 & 0 & 0 & 1 & 1 \\
+    0 & 0 & 0 & 1 & 1 \\
+    0 & 0 & 1 & 1 & 1
+  \end{bmatrix}\,,
+  K =
+  \begin{bmatrix}
+    -1 & 1 \\
+    -1 & 1
+  \end{bmatrix}
+\]
+\pause
+\[
+Y=
+  \begin{bmatrix}
+    0 & 0 & 2 & 0 \\
+    0 & 0 & 2 & 0 \\
+    0 & 1 & 1 & 0
+  \end{bmatrix}\,,
+\]
+}
+
+\begin{frame}{Pair discussion: Reusing a detector}
+
+\uured{Pairs, 1--2 minutes}
+
+An edge moves from the left side of an image to the right.
+
+\begin{itemize}
+\item How can a convolutional layer detect it in both places?
+\item Why might a Dense layer need more training examples?
+\end{itemize}
+
+\pause
+Convolution reuses the same filter across positions. A Dense layer learns
+separate weights for different positions, so it may need examples of the edge
+in more locations.
+
+\end{frame}
 
 \frame{\frametitle{Convolution}
 
@@ -348,32 +377,6 @@ Here the $m\times m$ kernel slides without being flipped, with stride 1 and no p
 
 }
 
-
-\frame{\frametitle{Convolution of images: Example}
-\[
-X=
-  \begin{bmatrix}
-    0 & 0 & 0 & 1 & 1 \\
-    0 & 0 & 0 & 1 & 1 \\
-    0 & 0 & 0 & 1 & 1 \\
-    0 & 0 & 1 & 1 & 1
-  \end{bmatrix}\,,
-  K =
-  \begin{bmatrix}
-    -1 & 1 \\
-    -1 & 1
-  \end{bmatrix}
-\]
-\pause
-\[
-Y=
-  \begin{bmatrix}
-    0 & 0 & 2 & 0 \\
-    0 & 0 & 2 & 0 \\
-    0 & 1 & 1 & 0
-  \end{bmatrix}\,,
-\]
-}
 
 \frame{\frametitle{Edge Detection}
 \begin{figure}[h]
@@ -504,7 +507,7 @@ Y=
 
 \begin{itemize}
 
-    \item Input tensor shape:
+    \item Input spatial dimensions:
     \[
         X \in \mathbb{R}^{H \times W}
     \]
@@ -519,7 +522,7 @@ Y=
 
     \pause
 
-    \item Output tensor shape:
+    \item Output spatial dimensions:
     \[
         Y \in \mathbb{R}^{H' \times W'}
     \]
@@ -662,7 +665,7 @@ while discarding information needed for precise localization.
 \frame{\frametitle{Using pooling to learn invariances}
 
 \begin{itemize}
-\item pooling over spatial positions: invariant to translation
+\item Spatial pooling can reduce sensitivity to small shifts.
 \item pooling over different filters: invariant to transformations
 \end{itemize}
 
@@ -794,8 +797,8 @@ and Experimental Evidence} by Matoba et al. (2023) for more details.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.45\textwidth]{fig/DLR_fig_5_15_a_fine_tune.png}\includegraphics[width=0.45\textwidth]{fig/DLR_fig_5_15_b_fine_tune.png}
-\caption{Finetuning a convolutional base (Chollet and Allaire, 2018, Fig 5.15)}
+\includegraphics[width=0.42\textwidth]{fig/DLR_fig_5_15_a_fine_tune.png}\includegraphics[width=0.42\textwidth]{fig/DLR_fig_5_15_b_fine_tune.png}
+\caption{Fine-tuning upper blocks (Chollet and Allaire, 2018, Fig. 5.15).}
 \end{figure}
 
 }
@@ -857,7 +860,7 @@ and Experimental Evidence} by Matoba et al. (2023) for more details.
 
 \uured{Pairs, 1--2 minutes}
 
-You have 500 labeled images for ten classes and an ImageNet-pretrained VGG16.
+You have 500 labeled photographs of everyday objects in ten classes and an ImageNet-pretrained VGG16.
 
 \begin{itemize}
 \item Which part of the network would you train first, and why?
@@ -867,7 +870,7 @@ You have 500 labeled images for ten classes and an ImageNet-pretrained VGG16.
 \pause
 \begin{itemize}
 \item Freeze the convolutional base and train a new ten-class head. This reuses learned features while fitting fewer parameters.
-\item Check training and validation curves. If the frozen features seem insufficient, try fine-tuning upper blocks with a small learning rate and compare validation results.
+\item Check training and validation curves. If both training and validation performance remain poor, consider fine-tuning upper blocks with a small learning rate.
 \end{itemize}
 
 \end{frame}
@@ -886,7 +889,7 @@ You have 500 labeled images for ten classes and an ImageNet-pretrained VGG16.
 
 \begin{itemize}
 \item \uured{General idea}: Increase data and model capacity until goal is reached\pause
-\item \uured{End goal}: Good enough performance on test set
+\item Select using validation data. Assess the final model on test data.
 \end{itemize}
 
 }
@@ -938,7 +941,7 @@ Neural network generally performs best when training error is low
 \item High validation loss: Investigate underfitting, overfitting, distribution differences, and irreducible uncertainty.\pause
 \item Low training error and high validation error: Common situation\pause
 \begin{itemize}
-\item You can always improve by gather more data, or
+\item More representative data may help, or
 \item Tune regularization using validation results.\pause
 \end{itemize}
 \item \uured{Would more data help?} Examine learning curves at different training-set sizes.
@@ -974,11 +977,11 @@ Falling validation error as training-set size grows supports collecting more dat
 \frame{\frametitle{3. Diagnosing and improving your model: Regularization}
 
 \begin{itemize}
-\item Best performance: Larger model that is regularized well.
+\item Compare larger, regularized models with simpler models.
 \item Warning: Avoid \uured{the algorithm rabbit hole}\pause
 \item Adapt hyperparameters to get \uured{optimal capacity}\pause
 \item Hyperparameter Search Goal: \\adjust the model capacity to match the complexity of the task.\pause
-\item Marginal hyperparameter has a U-shaped error function (ideally)\pause
+\item Validation error can be U-shaped around an optimum, but other shapes are possible.\pause
 \item Neural Networks Steps:
 \begin{enumerate}
 \item Get good training error. E.g. by tune learning rate and increasing capacity\pause
