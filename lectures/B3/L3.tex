@@ -368,23 +368,23 @@ where $\alpha$ is commonly set to 1.
 
 }
 
-\begin{frame}{Pair discussion: Counting MNIST parameters}
+%\begin{frame}{Pair discussion: Counting MNIST parameters}
 
-\uured{Pairs, 1--2 minutes}
+%\uured{Pairs, 1--2 minutes}
 
-A $28\times28$ image goes through Flatten, then a Dense layer with 16 units,
-then a Dense output layer with 10 units. Each Dense unit has one bias.
+%A $28\times28$ image goes through Flatten, then a Dense layer with 16 units,
+%then a Dense output layer with 10 units. Each Dense unit has one bias.
 
-How many trainable parameters does each layer have? Does Flatten learn anything?
+%How many trainable parameters does each layer have? Does Flatten learn anything?
 
-\pause
-\begin{itemize}
-\item Flatten only reshapes the image into 784 values, so it learns 0 parameters.
-\item The first Dense layer learns $784\times16$ weights and 16 biases, for $12{,}560$ parameters.
-\item The output layer learns $16\times10$ weights and 10 biases, for $170$ parameters.
-\end{itemize}
+%\pause
+%\begin{itemize}
+%\item Flatten only reshapes the image into 784 values, so it learns 0 parameters.
+%\item The first Dense layer learns $784\times16$ weights and 16 biases, for $12{,}560$ parameters.
+%\item The output layer learns $16\times10$ weights and 10 biases, for $170$ parameters.
+%\end{itemize}
 
-\end{frame}
+%\end{frame}
 
 \begin{frame}{MNIST: From pixels to class probabilities}
 
