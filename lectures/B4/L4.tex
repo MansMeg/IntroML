@@ -59,7 +59,7 @@
 
 \section{Practicalities}
 
-\begin{frame}{On this weeks assignment}
+\begin{frame}{On this week's assignment}
 \begin{itemize}
 \item It takes a long time to run the models this week. Start early!
 \end{itemize}
@@ -94,10 +94,10 @@
 \begin{itemize}
 \item Special architecture that works well for data with a \uured{grid structure}
 \begin{enumerate}
-\item 1D-grids: Time series\pause
-\item 2D-grids (matrix): Gray-scale Images (pixels)\pause
-\item 3D-grids (3D tensor): Color Images (pixels and channels)\pause
-\item 4D-grids (4D tensor): Color Video (pixels, channels, frames, time)
+\item Time series: one time dimension\pause
+\item Grayscale images: two spatial dimensions, one channel\pause
+\item RGB images: two spatial dimensions, three channels ($H\times W\times3$)\pause
+\item Video: time and two spatial dimensions, with channels ($T\times H\times W\times C$)
 \end{enumerate}
 \end{itemize}
 
@@ -137,7 +137,7 @@
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.8\textwidth]{fig/chexnet.png}
-\caption{Rajpurkar et al. (2017). Chexnet: Radiologist-level pneumonia detection on chest x-rays with deep learning. arXiv preprint arXiv:1711.05225.}
+\caption{CheXNet (Rajpurkar et al., 2017, arXiv:1711.05225).}
 \end{figure}
 }
 
@@ -145,8 +145,7 @@
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.8\textwidth]{fig/fractures.png}
-\caption{Olczak et al, (2017) Artificial intelligence
-for analyzing orthopedic trauma radiographs, Acta Orthopaedica, 88:6, 581-586}
+\caption{Olczak et al. (2017), Acta Orthopaedica, 88(6), 581--586.}
 \end{figure}
 }
 
