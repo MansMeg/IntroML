@@ -606,7 +606,7 @@ h_o=\operatorname{ReLU}\left(\sum_{c=1}^{C_{\mathrm{in}}}X_c\star W_{c,o}+b_o\ri
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.8\textwidth]{fig/MaxpoolSample2.png}
-\caption{Strides ("Computer Science" at Wikipedia)}
+\caption{Max pooling ("Computer Science" at Wikipedia)}
 \end{figure}
 }
 
@@ -630,7 +630,7 @@ h_o=\operatorname{ReLU}\left(\sum_{c=1}^{C_{\mathrm{in}}}X_c\star W_{c,o}+b_o\ri
 
     \item \uured{Pros}
     \begin{itemize}
-        \item Provides translation invariance
+        \item Can reduce sensitivity to small translations
         \item Reduces spatial resolution → computational savings
         \item Helps prevent overfitting by reducing model capacity
     \end{itemize}
@@ -676,8 +676,8 @@ and Experimental Evidence} by Matoba et al. (2023) for more details.
 
 \begin{itemize}
 \item AlexNet (2012), 5 convolutional layers
-\item VGG16 (2014), 16 convolutional layers
-\item ResNet (2015), 152 convolutional layers
+\item VGG16 (2014), 13 convolutional and 3 fully connected layers
+\item ResNet (2015), a family with depths such as 50, 101, and 152 layers
 \end{itemize}
 }
 
@@ -699,7 +699,7 @@ and Experimental Evidence} by Matoba et al. (2023) for more details.
 \begin{itemize}
 \item "{\color{uured} Transfer knowledge} between problems"
 \item \uured{Learning representations} in $P_1$ will aid \uured{generalization} in $P_2$\pause
-\item A Bayesian perspective: A \uured{strong prior}
+\item Bayesian analogy: pretraining can guide learning like an informative prior
 \end{itemize}
 
 }
@@ -757,8 +757,8 @@ and Experimental Evidence} by Matoba et al. (2023) for more details.
 \begin{itemize}
 
 \item \uured{Catastrophic forgetting} \pause
-\item \uured{Domain adaptation}: Same problem but at different input dataset\\ (e.g. language models for legal/medical/political data) \pause
-\item \uured{Concept drift}: Similar problem \pause
+\item \uured{Domain adaptation}: Adapt a model to a different input distribution for the same task (e.g. general text to medical text).\pause
+\item \uured{Concept drift}: The relationship between inputs and targets changes over time.\pause
 \item Previously, popular with unsupervised pre-training.
 \end{itemize}
 
@@ -769,12 +769,12 @@ and Experimental Evidence} by Matoba et al. (2023) for more details.
 \begin{itemize}
 
     \item \uured{Step 1: Load a pretrained CNN}
-    (e.g., ResNet, EfficientNet) trained on ImageNet.
+    trained on ImageNet. Apply its model-specific input preprocessing.
 
     \pause
 
     \item \uured{Step 2: Freeze the convolutional base}
-    Train only the new classification head
+    Freeze before compiling the full model. In Assignment 4, train only the new classification head.
 
     \pause
 
@@ -783,9 +783,9 @@ and Experimental Evidence} by Matoba et al. (2023) for more details.
 
     \pause
 
-    \item \uured{Step 4: Unfreeze top convolutional blocks}
-    Fine-tune with a \emph{small} learning rate (e.g., $10^{-5}$)
-    to avoid destroying pretrained features.
+    \item \uured{Optional step 4: Unfreeze top convolutional blocks}
+    Recompile, then fine-tune with a small learning rate (e.g., $10^{-5}$).
+    For bases with batch normalisation (e.g. ResNet), keep those layers in inference mode.
 
     \pause
 
