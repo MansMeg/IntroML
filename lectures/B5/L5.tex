@@ -46,7 +46,7 @@
 \begin{frame}{This week's lectures}
 \begin{itemize}
 \item Word embeddings
-\item (Recurrent Neural Networks)
+\item Recurrent Neural Networks
 \item Transformers
 \item Encoder-based (BERT-type) models
 \end{itemize}
@@ -224,9 +224,9 @@ Think of $h_t$ as the "state" at timepoint $t$ and $\sigma$ is an activation fun
 \[
 W \in \mathbb{R}^{H \times H}, \qquad
 U \in \mathbb{R}^{H \times D}, \qquad
-V \in \mathbb{R}^{D \times H} \; \text{(if needed)}.
+V \in \mathbb{R}^{q \times H}.
 \]
-where $H$ is the number of hidden units and $D$ is the input dimension.
+where $H$ is the number of hidden units, $D$ is the input dimension, and $q$ is the output dimension. The input and output dimensions can differ; $b \in \mathbb{R}^{H}$ and $c \in \mathbb{R}^{q}$.
 
 \end{frame}
 
