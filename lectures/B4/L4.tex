@@ -441,6 +441,8 @@ Y=
 \item Handling {\color{uured} edges}
 \item \emph{Padding}: add 0 around the image
 \item Necessary to {\color{uured} keep size} of feature maps
+\item In Keras, \texttt{padding = "same"} keeps spatial size when stride is 1
+\item In Keras, \texttt{padding = "valid"} adds no padding
 \end{itemize}
 
 }
@@ -485,7 +487,7 @@ Y=
     \begin{itemize}
         \item Kernel size: $k_h \times k_w$
         \item Stride: $s$
-        \item Padding: $p$
+        \item Padding: $p$ pixels on each side; no gaps between kernel entries
     \end{itemize}
 
     \pause
@@ -912,8 +914,8 @@ Requires monitoring both training and validation error
 \item Grid search:
 \begin{itemize}
 \item Setup a grid of potential values
-\item Usually iterative/repeated grid search is best: start with three values, and work iteratively
 \item Grid search can work well for a few hyperparameters
+\item Start with a few values, then try more near the best validation result
 \item Grows exponentially with the number of parameters
 \end{itemize}
 \pause
