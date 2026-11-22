@@ -867,13 +867,13 @@ and Experimental Evidence} by Matoba et al. (2023) for more details.
 \item High training loss: Training data not fully used\\
 Neural network generally performs best when training error is low
 \pause
-\item High test loss: Low data quality, i.e. large Bayes error?\pause
-\item Low training error and high test error: Common situation\pause
+\item High validation loss: Investigate underfitting, overfitting, distribution differences, and irreducible uncertainty.\pause
+\item Low training error and high validation error: Common situation\pause
 \begin{itemize}
 \item You can always improve by gather more data, or
-\item Regularize to optimal capacity\pause
+\item Tune regularization using validation results.\pause
 \end{itemize}
-\item \uured{How to know the improvements of additional data?}
+\item \uured{Would more data help?} Examine learning curves at different training-set sizes.
 \end{itemize}
 }
 
@@ -899,7 +899,7 @@ Neural network generally performs best when training error is low
 \begin{enumerate}
 \item Get good training error. E.g. by tune learning rate and increasing capacity\pause
 \item Tune hyperparameters (regularization):\\
-Requires monitoring both training and test error
+Requires monitoring both training and validation error
 \end{enumerate}
 \end{itemize}
 }
@@ -907,7 +907,7 @@ Requires monitoring both training and test error
 \frame{\frametitle{Hyper-parameter optimization}
 
 \begin{itemize}
-\item Neural networks has many hyperparameters
+\item Neural networks have many hyperparameters
 \item \uured{What is a hyperparameter in a neural network?}\pause
 \item Grid search:
 \begin{itemize}
