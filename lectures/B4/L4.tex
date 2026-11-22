@@ -912,18 +912,17 @@ Requires monitoring both training and validation error
 \item Grid search:
 \begin{itemize}
 \item Setup a grid of potential values
-\item For 1-4 hyperparameter: grid search can work well
 \item Usually iterative/repeated grid search is best: start with three values, and work iteratively
+\item Grid search can work well for a few hyperparameters
 \item Grows exponentially with the number of parameters
 \end{itemize}
 \pause
 \item Random search
 \begin{itemize}
-\item Specify a marginal distribution for each hyperparameter (additional work)
-\item Common: uniform on log scale
+\item Choose a sampling distribution for each hyperparameter
+\item Assignment 4 learning rates: \texttt{10\^{}runif(10, -4, -2)} samples uniformly on a log scale from $10^{-4}$ to $10^{-2}$
 \item Can also be done iteratively
-\item Can be exponentially more efficient
-\item Generally reduce the error faster in setting with many hyper parameters
+\item Can use the budget more effectively when only some hyperparameters strongly affect performance
 \end{itemize}
 \end{itemize}
 }
@@ -933,7 +932,7 @@ Requires monitoring both training and validation error
 \begin{itemize}
 \item Visualize the model predictions\pause
 \item Analyze the worst errors: \uured{why?}\pause
-\item Use train and test error as a diagnostic: \uured{Can you overfit the data?}\pause
+\item Use training and validation error as a diagnostic: \uured{Can you overfit the data?}\pause
 \item Use test suites: Can you get known results on a toy data. Both training error and derivatives\pause
 \item Monitor the gradients\pause
 \item Monitor activation function statistics. Are some never activated?
