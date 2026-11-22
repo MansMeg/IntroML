@@ -224,6 +224,24 @@
 
 
 
+\begin{frame}{Pair discussion: Reusing a detector}
+
+\uured{Pairs, 1--2 minutes}
+
+An edge moves from the left side of an image to the right.
+
+\begin{itemize}
+\item How can a convolutional layer detect it in both places?
+\item Why might a Dense layer need more training examples?
+\end{itemize}
+
+\pause
+Convolution reuses the same filter across positions. A Dense layer learns
+separate weights for different positions, so it may need examples of the edge
+in more locations.
+
+\end{frame}
+
 \frame{\frametitle{How to train models for images?}
 
 \begin{itemize}
@@ -374,6 +392,15 @@ Y=
 }
 
 
+
+\begin{frame}{How are filters learned?}
+\begin{itemize}
+\item Start with randomly initialized filters and make predictions.\pause
+\item Backpropagate the prediction loss to the kernel weights and biases.\pause
+\item Each kernel weight is reused at many positions. Its gradient adds contributions from all those positions.\pause
+\item The optimizer updates the shared weights to reduce the training objective.\pause
+\end{itemize}
+\end{frame}
 
 \section{Convolutional Neural Networks}
 \frame{\sectionpage}
@@ -612,6 +639,26 @@ h_o=\operatorname{ReLU}\left(\sum_{c=1}^{C_{\mathrm{in}}}X_c\star W_{c,o}+b_o\ri
 \end{figure}
 }
 
+\begin{frame}{Pair discussion: What information disappears?}
+
+\uured{Pairs, 1--2 minutes}
+
+Two $2\times2$ patches contain the same values, arranged differently:
+\[
+A=\begin{bmatrix}1&4\\2&3\end{bmatrix},
+\qquad B=\begin{bmatrix}4&1\\3&2\end{bmatrix}.
+\]
+
+Will $2\times2$ max pooling distinguish them? Why could this help
+classification but hurt precise localization?
+
+\pause
+Both return 4. Pooling retains the strongest response but loses its exact
+position within the window. This can reduce sensitivity to small movements,
+while discarding information needed for precise localization.
+
+\end{frame}
+
 \frame{\frametitle{Using pooling to learn invariances}
 
 \begin{itemize}
@@ -806,6 +853,25 @@ and Experimental Evidence} by Matoba et al. (2023) for more details.
 \end{frame}
 
 
+\begin{frame}{Pair discussion: Which weights should we train?}
+
+\uured{Pairs, 1--2 minutes}
+
+You have 500 labeled images for ten classes and an ImageNet-pretrained VGG16.
+
+\begin{itemize}
+\item Which part of the network would you train first, and why?
+\item What would you check before deciding to unfreeze more layers?
+\end{itemize}
+
+\pause
+\begin{itemize}
+\item Freeze the convolutional base and train a new ten-class head. This reuses learned features while fitting fewer parameters.
+\item Check training and validation curves. If the frozen features seem insufficient, try fine-tuning upper blocks with a small learning rate and compare validation results.
+\end{itemize}
+
+\end{frame}
+
 \section{Practical Methodology}
 \frame{\sectionpage}
 
@@ -888,6 +954,23 @@ Neural network generally performs best when training error is low
 \end{figure}
 
 }
+
+\begin{frame}{Pair discussion: Choose the next experiment}
+
+\uured{Pairs, 1--2 minutes}
+
+Training error is low, but validation error is much higher.
+
+Would you first increase model capacity, strengthen regularization, or collect
+more representative training data? Use the preceding learning-curve figure
+to explain what evidence would guide your choice.
+
+\pause
+The gap suggests overfitting or a distribution difference.
+Try stronger regularization, or more representative data.
+Falling validation error as training-set size grows supports collecting more data.
+
+\end{frame}
 
 \frame{\frametitle{3. Diagnosing and improving your model: Regularization}
 
