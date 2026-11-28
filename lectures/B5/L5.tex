@@ -177,6 +177,18 @@ But also (Bolukbasi et al., 2016):
 \end{frame}
 
 
+\begin{frame}{Pair discussion: One word, two contexts}
+\uured{Pairs, 1--2 minutes}
+\begin{quote}
+She deposited money at the bank.\\
+She sat on the river bank.
+\end{quote}
+What stays the same in a static embedding of \emph{bank}? What can change in a contextual representation?
+\pause
+
+The static vector for \emph{bank} stays the same. A contextual representation can change with the surrounding tokens, reflecting different uses of the word.
+\end{frame}
+
 \section{Recurrent Neural Networks}
 \frame{\sectionpage}
 
@@ -255,6 +267,18 @@ The previous input changes the state at the second step.
 \caption{Recurrent Neural Network with one output (Goodfellow et al, 2017, Fig. 10.5)}
 \end{figure}
 
+\end{frame}
+
+\begin{frame}{Pair discussion: A longer sentence}
+\uured{Pairs, 1--2 minutes}
+
+We process a sentence twice as long.
+\begin{itemize}
+\item Do we need twice as many learned RNN weights?
+\item What changes, and what stays the same?
+\end{itemize}
+\pause
+The same weights are reused at every step. The computation and sequence of hidden states become longer; the number of learned parameters stays the same.
 \end{frame}
 
 \begin{frame}{Sequence to Sequence: Encoder-Decoder}
@@ -692,6 +716,18 @@ Ties are broken arbitrarily. The corpus is now segmented as
 
 \subsection{Positional encoding}
 
+\begin{frame}{Pair discussion: What happens when words move?}
+\uured{Pairs, 1--2 minutes}
+\begin{quote}
+The dog chased the cat.\\
+The cat chased the dog.
+\end{quote}
+Using only token embeddings and unmasked self-attention, where would information about who chased whom come from?
+\pause
+
+Reordering the tokens just reorders the corresponding attention outputs. The model needs position information to distinguish these arrangements.
+\end{frame}
+
 \begin{frame}{Positional Encoding}
 
 
@@ -855,6 +891,19 @@ Predict selected tokens using their surrounding context.
 \end{frame}
 
 
+\begin{frame}{Pair discussion: What teaches BERT?}
+\uured{Pairs, 1--2 minutes}
+\begin{quote}
+The cat sat on the [MASK].
+\end{quote}
+\begin{itemize}
+\item What is the training target, and where did it come from?
+\item Are human class labels needed for this task?
+\end{itemize}
+\pause
+The target is the original token selected from the text, such as \emph{mat}. The text supplies its own prediction targets, so human class labels are unnecessary for this pretraining task.
+\end{frame}
+
 \begin{frame}{Original BERT: Next Sentence Prediction}
 
 \begin{figure}[h]
@@ -878,6 +927,18 @@ Predict whether segment B follows segment A. Later encoder models can use differ
 \caption{Using BERT for classification (Alammar, 2018c)}
 \end{figure}
 
+\end{frame}
+
+\begin{frame}{Pair discussion: What changes during transfer learning?}
+\uured{Pairs, 1--2 minutes}
+
+We freeze BERT and train a classifier for Swedish political parties.
+\begin{itemize}
+\item Which weights change?
+\item What additional weights change if we fine-tune the upper encoder layers?
+\end{itemize}
+\pause
+The classifier changes first, together with the pooler if explicitly unfrozen, as in the notebook. Fine-tuning also updates the selected encoder layers.
 \end{frame}
 
 \begin{frame}{BERT and Contextualized embeddings}
