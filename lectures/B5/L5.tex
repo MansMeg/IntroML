@@ -776,13 +776,13 @@ Without positional information, unmasked self-attention cannot distinguish token
 \item Bidirectional Encoder Representations from Transformers (BERT)
 \item Introduced in Devlin et al.\ (2018)
 \pause
-\item {\color{uured} (Still) State-of-the-Art} in many text prediction tasks, such as
+\item Widely used for text classification and token labeling, such as
 \begin{itemize}
     \item Named-Entity Recognition
     \item Text Classification
 \end{itemize}
 \pause
-\item Many flavors, such as RoBERTa, AlBERT, ModernBERT etc.
+\item Many flavors, such as RoBERTa, CamenBERT, ModernBERT etc.
 \pause
 \item {\color{uured} Pre-trained} on a large corpus
 \pause
@@ -798,7 +798,7 @@ Without positional information, unmasked self-attention cannot distinguish token
 \pause
 \item Note!
 \begin{itemize}
-    \item BERT = encoder-only (no generation)
+    \item BERT = encoder-only: bidirectional representations for prediction tasks
     \item As we will see, GPT = decoder-only (generation)
 \end{itemize}
 \pause
@@ -843,24 +843,26 @@ Without positional information, unmasked self-attention cannot distinguish token
 
 %\subsubsection{Training BERT}
 
-\begin{frame}{Training Task 1: Masked Language Model}
+\begin{frame}{Original BERT: Masked Language Model}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\textwidth]{fig/BERT-language-modeling-masked-lm.png}
+\includegraphics[width=0.75\textwidth]{fig/BERT-language-modeling-masked-lm.png}
 \caption{Masked Language Modeling (Alammar, 2018c)}
 \end{figure}
+Predict selected tokens using their surrounding context.
 
 \end{frame}
 
 
-\begin{frame}{Training task 2: Next Sentence Prediction}
+\begin{frame}{Original BERT: Next Sentence Prediction}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\textwidth]{fig/bert-next-sentence-prediction.png}
+\includegraphics[width=0.75\textwidth]{fig/bert-next-sentence-prediction.png}
 \caption{Next Sentence Prediction (Alammar, 2018c)}
 \end{figure}
+Predict whether segment B follows segment A. Later encoder models can use different pretraining objectives.
 
 \end{frame}
 
