@@ -77,11 +77,16 @@ The literature list might change slightly during the course.
 - ISLV: Hastie and Tibshirani, Statistical Learning with R (Video material) [online access](https://www.youtube.com/playlist?list=PLoROMvodv4rOzrYsAxzQyHb8n_RWNuS1e)
 - 3B1B1: Three Blue One Brown on Neural Networks [online access](https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi)
 - 3B1B2: Three Blue One Brown on Convolutions [online access](https://m.youtube.com/watch?v=KuXjwB4LzSA)
-- Dirac, L. (2019) LSTM is dead! Long live Transformers. [online access](https://www.youtube.com/watch?v=S27pHKBEp30) 
+- 3B1B3, Transformers, the tech behind LLMs (Deep Learning Chapter 5) [online](https://www.youtube.com/watch?v=wjZofJX0v4M)
+- 3B1B4, Attention in transformers, step-by-step (Deep Learning Chapter 6). Covers Q, K, V and multi-head attention in L5. [Video](https://www.youtube.com/watch?v=eMlx5fFNoYc)
+- 3B1B5 (2024), How might LLMs store facts (Deep Learning Chapter 7). Explains the feed-forward blocks; optional viewing after L5. [Video](https://www.youtube.com/watch?v=9-Jl0dxWQs8)
+- 3B1B6, Large Language Models explained briefly. A short overview to prepare for the LLM lecture. [Video](https://www.youtube.com/watch?v=LPZh9BOjkQs)
 - Ng, Andrew (2017) One convolutional layer. [online access](https://www.youtube.com/watch?v=jPOAS7uCODQ&list=PLkDaE6sCZn6Gl29AoE31iwdVwSG-KnDzF&index=7) 
 - Hand, Paul, Variational Autoencoders [online](https://www.youtube.com/watch?app=desktop&v=c27SHdQr4lw)
-- Phi (2020) Illustrated Guide to Transformers Neural Network: A step by step explanation [online](https://www.youtube.com/watch?v=4Bdc55j80l8)
-- UnHeard (2023) Nick Bostrom: How AI will lead to tyranny [online](https://youtu.be/_Oo-m893-xA?si=fFingNh2oNqYX4we)
+- HF1: Hugging Face, Byte-Pair Encoding tokenization (video and explanation) [online](https://huggingface.co/learn/llm-course/chapter6/5)
+- HF2: Hugging Face, WordPiece tokenization (video and explanation) [online](https://huggingface.co/learn/llm-course/chapter6/6)
+- HF3: Hugging Face, Unigram tokenization (video and explanation) [online](https://huggingface.co/learn/llm-course/chapter6/7)
+- Dwarkesh Podcast (2026) Paul Christiano – We could be 12 months away from AIs that can overthrow the government [online](https://www.dwarkesh.com/p/paul-christiano-2)
 
 
 ## Recommended workflow for each block/assignment
