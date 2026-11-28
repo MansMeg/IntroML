@@ -102,7 +102,7 @@
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.4\textwidth]{fig/DLR_6_1_WE.png}
-\caption{Representing words as word embeddings (Chollet and Allair, 2018, Fig. 6.1)}
+\caption{Representing words as word embeddings (Chollet and Allaire, 2018, Fig. 6.1)}
 \end{figure}
 
 \end{frame}
@@ -113,7 +113,7 @@
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.5\textwidth]{fig/DLR_6_2_WE_VS_OH.png}
-\caption{One-Hot vs. Word embeddings (Chollet and Allair, 2018, Fig. 6.2)}
+\caption{One-Hot vs. Word embeddings (Chollet and Allaire, 2018, Fig. 6.2)}
 \end{figure}
 
 \end{frame}
@@ -226,11 +226,26 @@ W \in \mathbb{R}^{H \times H}, \qquad
 U \in \mathbb{R}^{H \times D}, \qquad
 V \in \mathbb{R}^{q \times H}.
 \]
-where $H$ is the number of hidden units, $D$ is the input dimension, and $q$ is the output dimension. The input and output dimensions can differ; $b \in \mathbb{R}^{H}$ and $c \in \mathbb{R}^{q}$.
+$H$ hidden units, $D$ input features, $q$ output classes; $b\in\mathbb{R}^H$, $c\in\mathbb{R}^q$.
+
+Start with $h_0=0$. Reuse $U,W,V,b,c$ at every time step. Softmax is the categorical-output example.
 
 \end{frame}
 
 
+
+\begin{frame}{A hidden state carries context}
+For a scalar example, let $h_t=\tanh(h_{t-1}+x_t)$ and $h_0=0$.
+The same weights ($U=W=1$) and bias ($b=0$) are used at both steps.
+\[
+x_1=1:\quad h_1=\tanh(1)\approx0.762,
+\]
+\[
+x_2=0:\quad h_2=\tanh(0.762)\approx0.642.
+\]
+Processing $x_2=0$ alone from $h_0=0$ gives $\tanh(0)=0$.
+The previous input changes the state at the second step.
+\end{frame}
 
 \begin{frame}{Recurrent network with one output}
 
@@ -259,6 +274,8 @@ where $H$ is the number of hidden units, $D$ is the input dimension, and $q$ is 
 %\item Predicting sequences of {\color{uured} different lengths}
 \item {\color{uured} Exploding and vanishing} gradients
 \item {\color{uured} Long-term} dependencies
+\item LSTMs use gates to control what information is retained.
+\item Assignment 5 offers an LSTM option. See DLR Section 6.2 and the linked Keras 3 documentation in the assignment.
 \end{itemize}
 % TODO: Add 10.36-10.39 on the vanishing and exploding gradient
 
@@ -292,7 +309,7 @@ where $H$ is the number of hidden units, $D$ is the input dimension, and $q$ is 
 \pause
 \item Four benefits:
 \begin{itemize}
-\item Enables more {\color{uured} parallelism}
+\item Processes positions in parallel during training; autoregressive generation proceeds token by token
 \item Better handling of {\color{uured} long-range dependencies}
 \item Brings {\color{uured} transfer learning} to text data
 \item Enables {\color{uured} deeper} networks
@@ -308,7 +325,7 @@ where $H$ is the number of hidden units, $D$ is the input dimension, and $q$ is 
 \begin{figure}[h]
 \centering
 \includegraphics[width=1\textwidth]{fig/alammar_the_transformer_3.png}
-\caption{Attention (Allamar, 2018)}
+\caption{Attention (Alammar, 2018)}
 \end{figure}
 
 \end{frame}
@@ -319,7 +336,7 @@ where $H$ is the number of hidden units, $D$ is the input dimension, and $q$ is 
 \begin{figure}[h]
 \centering
 \includegraphics[width=1\textwidth]{fig/alammar_The_transformer_encoder_decoder_stack}
-\caption{Attention (Allamar, 2018)}
+\caption{Attention (Alammar, 2018)}
 \end{figure}
 
 \end{frame}
@@ -347,8 +364,9 @@ where $H$ is the number of hidden units, $D$ is the input dimension, and $q$ is 
 \end{itemize}
 \item Decoder:
 \begin{itemize}
-\item Input: contextualized embeddings {\color{uured} and previous words} (embeddings)
-\item Output: words (embeddings)
+\item Input: encoder outputs and earlier target tokens (embeddings)
+\item Output: probabilities for the next token
+\item Masked self-attention blocks access to later target tokens
 \end{itemize}
 \end{itemize}
 \end{frame}
@@ -368,33 +386,35 @@ where $H$ is the number of hidden units, $D$ is the input dimension, and $q$ is 
 
 \subsection{Attention}
 
-\begin{frame}{Scaled Dot-Product Attention}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.4\textwidth]{fig/Vaswani_2_scaled_dot.png}
-\caption{Scaled Dot-Product Attention (Vaswani et al., 2017)}
-\end{figure}
-\[
-\text{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V}) = \text{softmax}\left(\frac{\mathbf{Q} \mathbf{K}^T}{\sqrt {d_k}}\right) \mathbf{V}\,,
-\]
-where the scaling factor $\sqrt{d_k}$ stabilizes gradients.
-
-\end{frame}
-
-
 \begin{frame}{Attention components}
 
 Self-attention allows each word to decide which other words are most relevant to interpreting its meaning.
 
 \begin{itemize}
-\item (Q)uery: Word $i$ query other words
-\item (K)ey: The other words return their key to $i$
-\item (V)alue: The value of the other words to $i$
+\item Query: what this position seeks
+\item Key: what a position matches
+\item Value: information a position contributes
 \end{itemize}
 
 
 \end{frame}
+
+\begin{frame}{Scaled Dot-Product Attention}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.35\textwidth]{fig/Vaswani_2_scaled_dot.png}
+\caption{Scaled Dot-Product Attention (Vaswani et al., 2017)}
+\end{figure}
+\[
+\text{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V}) = \text{softmax}\left(\frac{\mathbf{Q} \mathbf{K}^T}{\sqrt {d_k}}\right) \mathbf{V}\,,
+\]
+Rows represent tokens. Apply softmax separately to each row. The scaling factor $\sqrt{d_k}$ helps stabilize gradients.
+
+\end{frame}
+
+
+
 
 
 \begin{frame}{Computing Q, V and K}
@@ -422,51 +442,54 @@ Self-attention allows each word to decide which other words are most relevant to
 Sentence: ``The cat sat''
 
 \medskip
-Use simple 2D embeddings:
+Use simple 2D embeddings as row vectors:
 
 \[
-\text{the} = \begin{bmatrix}1 \\ 0\end{bmatrix}, \quad
-\text{cat} = \begin{bmatrix}0 \\ 1\end{bmatrix}, \quad
-\text{sat} = \begin{bmatrix}1 \\ 1\end{bmatrix}
+\text{the} = \begin{bmatrix}1 & 0\end{bmatrix}, \quad
+\text{cat} = \begin{bmatrix}0 & 1\end{bmatrix}, \quad
+\text{sat} = \begin{bmatrix}1 & 1\end{bmatrix}
 \]
 
 We compute self-attention for the token \uured{``cat''}.
 
 \medskip
+For the matrix $X$ with one token per row, compute $Q=XW_Q$, $K=XW_K$, and $V=XW_V$.
+
 Parameter matrices (toy example):
 
 \[
 W_Q = \begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}, \quad
-W_K = \begin{bmatrix}1 & 1 \\ 0 & 1\end{bmatrix}, \quad
-W_V = \begin{bmatrix}1 & 0 \\ 1 & 1\end{bmatrix}
+W_K = \begin{bmatrix}1 & 0 \\ 1 & 1\end{bmatrix}, \quad
+W_V = \begin{bmatrix}1 & 1 \\ 0 & 1\end{bmatrix}
 \]
 
 \end{frame}
 
 \begin{frame}{Step 1: Compute Q, K, and V}
+\small
 
 Query for \uured{``cat''}:
 \[
-Q_{\text{cat}} = W_Q \cdot \text{cat}
-= \begin{bmatrix}0 \\ 1\end{bmatrix}
+Q_{\text{cat}} = \text{cat}\,W_Q
+= \begin{bmatrix}0 & 1\end{bmatrix}
 \]
 
 \medskip
 
 Keys:
 \[
-K_{\text{the}} = \begin{bmatrix}1 \\ 0\end{bmatrix}, \quad
-K_{\text{cat}} = \begin{bmatrix}1 \\ 1\end{bmatrix}, \quad
-K_{\text{sat}} = \begin{bmatrix}2 \\ 1\end{bmatrix}
+K_{\text{the}} = \begin{bmatrix}1 & 0\end{bmatrix}, \quad
+K_{\text{cat}} = \begin{bmatrix}1 & 1\end{bmatrix}, \quad
+K_{\text{sat}} = \begin{bmatrix}2 & 1\end{bmatrix}
 \]
 
 \medskip
 
 Values:
 \[
-V_{\text{the}} = \begin{bmatrix}1 \\ 1\end{bmatrix}, \quad
-V_{\text{cat}} = \begin{bmatrix}0 \\ 1\end{bmatrix}, \quad
-V_{\text{sat}} = \begin{bmatrix}1 \\ 2\end{bmatrix}
+V_{\text{the}} = \begin{bmatrix}1 & 1\end{bmatrix}, \quad
+V_{\text{cat}} = \begin{bmatrix}0 & 1\end{bmatrix}, \quad
+V_{\text{sat}} = \begin{bmatrix}1 & 2\end{bmatrix}
 \]
 
 \end{frame}
@@ -476,9 +499,9 @@ V_{\text{sat}} = \begin{bmatrix}1 \\ 2\end{bmatrix}
 Dot-product scores for \uured{``cat''}:
 \[
 \left[
-Q_{\text{cat}}^\top K_{\text{the}},
-Q_{\text{cat}}^\top K_{\text{cat}},
-Q_{\text{cat}}^\top K_{\text{sat}}
+Q_{\text{cat}}K_{\text{the}}^\top,
+Q_{\text{cat}}K_{\text{cat}}^\top,
+Q_{\text{cat}}K_{\text{sat}}^\top
 \right]
 =
 [0,\; 1,\; 1]
@@ -486,10 +509,10 @@ Q_{\text{cat}}^\top K_{\text{sat}}
 
 \medskip
 
-Softmax weights ($\mathbf{Q} \mathbf{K}$):
+Scale by $\sqrt{d_k}=\sqrt{2}$ and apply softmax:
 \[
-\text{weights} = \mathrm{softmax}([0,\,1,\,1])
-= [0.21,\; 0.39,\; 0.39]
+\text{weights} = \mathrm{softmax}([0,\,1,\,1]/\sqrt{2})
+\approx [0.20,\; 0.40,\; 0.40]
 \]
 
 \end{frame}
@@ -500,21 +523,21 @@ Weighted sum of values:
 
 \[
 \text{Output}_{\text{cat}}
-= 0.21 \cdot V_{\text{the}}
-+ 0.39 \cdot V_{\text{cat}}
-+ 0.39 \cdot V_{\text{sat}}
+\approx 0.20 \cdot V_{\text{the}}
++ 0.40 \cdot V_{\text{cat}}
++ 0.40 \cdot V_{\text{sat}}
 \]
 
 \[
-= 0.21\begin{bmatrix}1\\1\end{bmatrix}
-+ 0.39\begin{bmatrix}0\\1\end{bmatrix}
-+ 0.39\begin{bmatrix}1\\2\end{bmatrix}
+\approx 0.20\begin{bmatrix}1&1\end{bmatrix}
++ 0.40\begin{bmatrix}0&1\end{bmatrix}
++ 0.40\begin{bmatrix}1&2\end{bmatrix}
 =
-\begin{bmatrix}0.60 \\ 1.59\end{bmatrix}
+\begin{bmatrix}0.60 & 1.40\end{bmatrix}
 \]
 
 \medskip
-This is the new embedding for the token ``cat'' after self-attention.
+This is the attention output for ``cat'' from one head.
 
 \end{frame}
 
@@ -525,13 +548,17 @@ This is the new embedding for the token ``cat'' after self-attention.
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.4\textwidth]{fig/Vaswani_2_multi_head.png}
-\caption{Scaled Dot-Product Attention (Vaswani et al., 2017)}
+\caption{Multi-head attention (Vaswani et al., 2017)}
 \end{figure}
+\[
+Z=\operatorname{Concat}(Z_1,\ldots,Z_h)W_O.
+\]
+Each head has its own learned projections. Concatenate the head outputs and mix them using $W_O$.
 
 \end{frame}
 
 
-\begin{frame}{Attentions Heads}
+\begin{frame}{Attention Heads}
 
 \begin{figure}[h]
 \centering
@@ -616,37 +643,39 @@ This is the new embedding for the token ``cat'' after self-attention.
 \end{frame}
 
 
-\begin{frame}{Byte-pair encoding}
-
+\begin{frame}{Byte-pair encoding: A word example}
+Corpus frequencies: 9 copies of \texttt{text}, 10 of \texttt{texting}, and 11 of \texttt{context}.
+Start with characters; \texttt{\_} marks the end of a word.
+\[
+\begin{array}{rl}
+9: & \texttt{t e x t \_}\\
+10: & \texttt{t e x t i n g \_}\\
+11: & \texttt{c o n t e x t \_}
+\end{array}
+\]
+\pause
 \begin{enumerate}
-    \item look for the most frequent pairing
-    \item merge them
-    \item repeat (until token or iteration limit)
+\item Merge \texttt{t + e}: \texttt{te x t \_} (30 occurrences).
+\pause
+\item Merge \texttt{te + x}: \texttt{tex t \_} (30 occurrences).
+\pause
+\item Merge \texttt{tex + t}: \texttt{text \_} (30 occurrences).
 \end{enumerate}
-
-\begin{itemize}
-     \item Example : 9:\texttt{text\_}, 10:\texttt{texting\_},11:\texttt{context\_}\\ \pause \vspace{2mm}
-    Step 1 (most common: "te"):
-    \{\texttt{te}\} \pause \vspace{2mm} \\
-    ... \\
-    Step i (most common: "text\_"):
-    \{\texttt{text\_}\} \pause \vspace{2mm} \\
-    ... \\
-    Step j (most common: "con"):
-    \{\texttt{text\_},\text{con}\} \pause \vspace{2mm} \\
-    ... \\
-    Step k (most common: "texting"):
-    \{\texttt{text\_},\text{con},\texttt{texting}\} \pause \vspace{2mm} \\
-
-\end{itemize}
-
+Ties are broken arbitrarily. The corpus is now segmented as
+\[
+\begin{array}{rl}
+9: & \texttt{text \_}\\
+10: & \texttt{text i n g \_}\\
+11: & \texttt{c o n text \_}
+\end{array}
+\]
 \end{frame}
 
 
 \begin{frame}{WordPiece}
 
 \begin{itemize}
-    \item BPE difficulty: Which pair to choose (if they are approx. equally frequent)?
+    \item BPE favors frequent pairs; WordPiece can favor strongly associated pairs.
     \pause
     \item Schuster and Nakajima (2012) present the WordPiece model
     \pause
@@ -654,8 +683,9 @@ This is the new embedding for the token ``cat'' after self-attention.
     \pause
     \item \uured{BPE}: Choose highest $P(i,j)$
     \pause
-    \item \uured{Wordpiece}: Choose highest $P(i,j)/(P(i)P(j))$
+    \item \uured{WordPiece}: An illustrative score is $P(i,j)/(P(i)P(j))$; high scores indicate association beyond individual frequencies.
 \end{itemize}
+{\footnotesize This training explanation is a reconstruction; the original training code was not published. See the Hugging Face WordPiece video.}
 
 \end{frame}
 
@@ -667,12 +697,12 @@ This is the new embedding for the token ``cat'' after self-attention.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=1\textwidth]{fig/alammar_transformer_positional_encoding_vectors.png}
-\caption{Attention heads (Alammar, 2018b)}
+\includegraphics[width=0.9\textwidth]{fig/alammar_transformer_positional_encoding_vectors.png}
+\caption{Positional encoding (Alammar, 2018b)}
 \end{figure}
 
 \pause
-Transformer attention is \uured{order-invariant}, so positional encodings inject order information.
+Without positional information, unmasked self-attention cannot distinguish token order. Positional encodings supply this information.
 
 
 \end{frame}
@@ -693,9 +723,14 @@ Transformer attention is \uured{order-invariant}, so positional encodings inject
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.8\textwidth]{fig/alammar_transformer_resideual_layer_norm_2.png}
+\includegraphics[width=0.5\textwidth]{fig/alammar_transformer_resideual_layer_norm_2.png}
 \caption{Add and Normalize (Alammar, 2018b)}
 \end{figure}
+\begin{itemize}
+\item Attention mixes information across positions; the feed-forward network transforms each position.
+\item Residual connections and layer normalization support stable training.
+\item Layer normalization normalizes features within each token, rather than using batch statistics.
+\end{itemize}
 
 \end{frame}
 
