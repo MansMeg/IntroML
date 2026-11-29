@@ -80,6 +80,14 @@
 \section{Word embeddings}
 \frame{\sectionpage}
 
+\begin{frame}{From text to embeddings}
+\[
+\text{Text}\longrightarrow\text{Tokens}\longrightarrow\text{Token IDs}
+\longrightarrow\text{Embeddings}
+\]
+Tokens can be words, parts of words, or punctuation. Each token ID selects a row from a learned embedding matrix.
+\end{frame}
+
 \begin{frame}{How do we represent words?}
 \begin{itemize}
 \item {\color{uured} One-hot} encoding
@@ -299,6 +307,7 @@ The same weights are reused at every step. The computation and sequence of hidde
 \item {\color{uured} Exploding and vanishing} gradients
 \item {\color{uured} Long-term} dependencies
 \item LSTMs use gates to control what information is retained.
+\item RNNs pass information through successive states; attention directly combines information from other positions.
 \item Assignment 5 offers an LSTM option. See DLR Section 6.2 and the linked Keras 3 documentation in the assignment.
 \end{itemize}
 % TODO: Add 10.36-10.39 on the vanishing and exploding gradient
@@ -391,6 +400,7 @@ The same weights are reused at every step. The computation and sequence of hidde
 \item Input: encoder outputs and earlier target tokens (embeddings)
 \item Output: probabilities for the next token
 \item Masked self-attention blocks access to later target tokens
+\item Self-attention uses one sequence; cross-attention queries the encoder outputs
 \end{itemize}
 \end{itemize}
 \end{frame}
@@ -427,13 +437,16 @@ Self-attention allows each word to decide which other words are most relevant to
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.35\textwidth]{fig/Vaswani_2_scaled_dot.png}
+\includegraphics[width=0.3\textwidth]{fig/Vaswani_2_scaled_dot.png}
 \caption{Scaled Dot-Product Attention (Vaswani et al., 2017)}
 \end{figure}
 \[
 \text{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V}) = \text{softmax}\left(\frac{\mathbf{Q} \mathbf{K}^T}{\sqrt {d_k}}\right) \mathbf{V}\,,
 \]
-Rows represent tokens. Apply softmax separately to each row. The scaling factor $\sqrt{d_k}$ helps stabilize gradients.
+With $n$ tokens, $Q,K\in\mathbb{R}^{n\times d_k}$ and $V\in\mathbb{R}^{n\times d_v}$.
+The attention weights $A\in\mathbb{R}^{n\times n}$ give output $AV\in\mathbb{R}^{n\times d_v}$.
+
+Apply softmax separately to each row. The scaling factor $\sqrt{d_k}$ helps stabilize gradients.
 
 \end{frame}
 
