@@ -636,11 +636,12 @@ Each head has its own learned projections. Concatenate the head outputs and mix 
 \begin{itemize}
     \item Subword tokenization is commonly used
     \pause
-    \item The main problem with tokenization
+    \item Why use subword tokenization?
     \begin{enumerate}
-        \item Very large vocabulary size
-        \item Out-of-vocabulary (OOV) tokens
         \item Different meanings of very similar words
+        \item Keep vocabulary size manageable
+        \item Reduce out-of-vocabulary (OOV) tokens
+        \item Represent rare and unseen words using reusable pieces
     \end{enumerate}
     \pause
     \item Two common approaches:
@@ -706,6 +707,7 @@ Ties are broken arbitrarily. The corpus is now segmented as
 11: & \texttt{c o n text \_}
 \end{array}
 \]
+Learn merge rules from a corpus, then reuse them to tokenize new text.
 \end{frame}
 
 
@@ -825,13 +827,13 @@ Without positional information, unmasked self-attention cannot distinguish token
 \item Bidirectional Encoder Representations from Transformers (BERT)
 \item Introduced in Devlin et al.\ (2018)
 \pause
-\item Widely used for text classification and token labeling, such as
+\item Widely used for tasks such as
 \begin{itemize}
     \item Named-Entity Recognition
     \item Text Classification
 \end{itemize}
 \pause
-\item Many flavors, such as RoBERTa, CamenBERT, ModernBERT etc.
+\item Many flavors, such as RoBERTa, CamemBERT, ModernBERT etc.
 \pause
 \item {\color{uured} Pre-trained} on a large corpus
 \pause
@@ -907,7 +909,8 @@ Predict selected tokens using their surrounding context.
 \begin{frame}{Pair discussion: What teaches BERT?}
 \uured{Pairs, 1--2 minutes}
 \begin{quote}
-The cat sat on the [MASK].
+Original: The cat sat on the mat.\\
+Masked: The cat sat on the [MASK].
 \end{quote}
 \begin{itemize}
 \item What is the training target, and where did it come from?
@@ -945,7 +948,7 @@ Predict whether segment B follows segment A. Later encoder models can use differ
 \begin{frame}{Pair discussion: What changes during transfer learning?}
 \uured{Pairs, 1--2 minutes}
 
-We freeze BERT and train a classifier for Swedish political parties.
+We freeze BERT's encoder and train a classifier for Swedish political parties.
 \begin{itemize}
 \item Which weights change?
 \item What additional weights change if we fine-tune the upper encoder layers?
