@@ -576,6 +576,8 @@ Weighted sum of values:
 \medskip
 This is the attention output for ``cat'' from one head.
 
+Backpropagation updates the projection matrices using the model's training loss.
+
 \end{frame}
 
 \subsection{Multi-Head Attention}
@@ -638,7 +640,7 @@ Each head has its own learned projections. Concatenate the head outputs and mix 
     \pause
     \item Why use subword tokenization?
     \begin{enumerate}
-        \item Different meanings of very similar words
+        \item Share word parts while preserving meaningful differences (run vs.\ running)
         \item Keep vocabulary size manageable
         \item Reduce out-of-vocabulary (OOV) tokens
         \item Represent rare and unseen words using reusable pieces
@@ -737,7 +739,7 @@ Learn merge rules from a corpus, then reuse them to tokenize new text.
 The dog chased the cat.\\
 The cat chased the dog.
 \end{quote}
-Using only token embeddings and unmasked self-attention, where would information about who chased whom come from?
+Assume no positional information has been added. Using only token embeddings and unmasked self-attention, where would information about who chased whom come from?
 \pause
 
 Reordering the tokens just reorders the corresponding attention outputs. The model needs position information to distinguish these arrangements.
@@ -927,7 +929,9 @@ The target is the original token selected from the text, such as \emph{mat}. The
 \includegraphics[width=0.75\textwidth]{fig/bert-next-sentence-prediction.png}
 \caption{Next Sentence Prediction (Alammar, 2018c)}
 \end{figure}
-Predict whether segment B follows segment A. Later encoder models can use different pretraining objectives.
+Predict whether segment B follows segment A. Positive examples use the actual following segment; negative examples use a randomly sampled segment.
+
+Later encoder models can use different pretraining objectives.
 
 \end{frame}
 
@@ -942,6 +946,7 @@ Predict whether segment B follows segment A. Later encoder models can use differ
 \includegraphics[width=0.9\textwidth]{fig/bert-classifier.png}
 \caption{Using BERT for classification (Alammar, 2018c)}
 \end{figure}
+The pooler is a dense layer that transforms BERT's \texttt{[CLS]} vector before classification.
 
 \end{frame}
 
@@ -974,6 +979,7 @@ The classifier changes first, together with the pooler if explicitly unfrozen, a
 \includegraphics[width=0.9\textwidth]{fig/bert-feature-extraction-contextualized-embeddings.png}
 \caption{Using Contextualized Embeddings (Alammar, 2018c)}
 \end{figure}
+Which layer works best can depend on the task; compare choices using validation data.
 
 \end{frame}
 
