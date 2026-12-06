@@ -859,14 +859,14 @@ Then EM assignments become hard clustering, recovering \uured{k-means}.
 \item {\color{uured} Basic idea}: We can summarize our data using $K$ principal components (PC)
 \item The PCA "{\color{uured} model}" can be expressed as
 \[
-X \approx b +  W H^T\,,
+X \approx \mathbf{1}_n b^T + H W^T\,,
 \]
-where $H \in \mathbb{R}^{n \times k}$, $W \in \mathbb{R}^{p \times k}$, $b \in \mathbb{R}^{p}$ and $X \in \mathbb{R}^{n \times p}$.
+where $H \in \mathbb{R}^{n \times k}$, $W \in \mathbb{R}^{p \times k}$, $b \in \mathbb{R}^{p}$ and $X \in \mathbb{R}^{n \times p}$. Here $\mathbf{1}_n$ is a column of ones. Rows are observations; $x_i$ and $h_i$ denote their column vectors.
 \item $H$ can be seen as {\color{uured} latent factors}
 \pause
 \item $W$ can be seen as {\color{uured} factor loadings}
 \pause
-\item We assume that $W$ is orthogonal: $W^T W = I$
+\item Classical PCA uses orthonormal directions: $W^T W = I$
 \end{itemize}
 
 \end{frame}
@@ -876,7 +876,7 @@ where $H \in \mathbb{R}^{n \times k}$, $W \in \mathbb{R}^{p \times k}$, $b \in \
 \begin{itemize}
 \item The PCA model
 \[
-X \approx b +  W H^T\,,
+X \approx \mathbf{1}_n b^T + H W^T\,,
 \]
 \item The loss function, also called {\color{uured} reconstruction error}:
 \[
