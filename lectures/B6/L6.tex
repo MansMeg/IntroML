@@ -749,6 +749,29 @@ Here $I(z_i=k)=1$ when observation $i$ belongs to component $k$, and 0 otherwise
 
 
 \end{frame}
+
+\begin{frame}{EM: One numerical iteration}
+Observations: $y_1=0$, $y_2=2$. Initially,
+$\mu_1=0$, $\mu_2=2$, $\sigma_1=\sigma_2=1$, and $\pi_1=\pi_2=0.5$.
+
+\textbf{E-step.} For $y_1=0$, the weighted densities are
+$0.5(0.399)$ and $0.5(0.054)$. Normalize to obtain
+\[
+\begin{array}{c|cc}
+ & \gamma_{i1} & \gamma_{i2}\\ \hline
+y_1=0 & 0.881 & 0.119\\
+y_2=2 & 0.119 & 0.881
+\end{array}
+\]
+\pause
+\textbf{M-step.} Use these probabilities as weights:
+\[
+\mu_1^{\mathrm{new}}\approx\frac{0.881(0)+0.119(2)}{0.881+0.119}=0.238,
+\quad
+\mu_2^{\mathrm{new}}\approx1.762.
+\]
+Each component has effective count 1, so both mixing weights remain 0.5.
+Update variances using the same weights.
 \end{frame}
 
 \begin{frame}{Example: EM for a Gaussian Mixture}
@@ -756,7 +779,7 @@ Here $I(z_i=k)=1$ when observation $i$ belongs to component $k$, and 0 otherwise
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.9\textwidth]{fig/algo_8_1_em_gaussian.png}
-\caption{The EM algorithm for a two component Gaussian mixture (Hastie et al 2008, Alg. 10.1)}
+\caption{The EM algorithm for a two-component Gaussian mixture (Hastie et al., 2009, Algorithm 8.1, Section 8.5.1).}
 \end{figure}
 
 \end{frame}
@@ -768,13 +791,13 @@ Here $I(z_i=k)=1$ when observation $i$ belongs to component $k$, and 0 otherwise
 \begin{itemize}
 \item Properties of the EM algorithm:
 \begin{itemize}
-\item The EM-algorithm will converge to a {\color{uured} local mode}\pause
-\item Each iteration will {\color{uured} always} increase the likelihood
+\item Under regularity conditions, EM approaches a stationary point. Use multiple initializations.\pause
+\item Each exact E/M iteration increases or preserves the observed-data likelihood
 \begin{itemize}
 \item Can be proven straightforward using Jensen’s inequality% (see optional assignment)
 \end{itemize}
 \pause
-\item We can interpret the final $\gamma_i$ as the {\color{uured} expected cluster}\\
+\item The final $\gamma_i$ gives \uured{posterior membership probabilities}.\\
 Hence, the EM algorithm is a {\color{uured} soft clustering} approach.
 \end{itemize}
 \pause
@@ -800,10 +823,10 @@ Gaussian mixture with equal, spherical covariances
 \]
 where \(\sigma^2 \to 0\).
 Then EM assignments become hard clustering, recovering \uured{k-means}.
-\item Hence, if we set $z_i = \text{argmax}(\gamma_i)$: {\color{uured} k-means}\pause
+\item Hard assignments recover \uured{k-means} under this spherical small-variance limit.\pause
 \pause
-\item Similarly, if we sample $z_i$ according to $\gamma$: {\color{uured} stochastic EM}\pause
-\item If we sample $z_i$ conditional on $\theta$: {\color{uured} Gibbs sampling}
+\item \uured{Stochastic EM}: Sample assignments using $\gamma$, then maximize over the parameters.\pause
+\item \uured{Gibbs sampling}: Alternate sampling assignments and parameters from their conditional posterior distributions.
 
 \end{itemize}
 
