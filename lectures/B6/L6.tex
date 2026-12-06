@@ -951,9 +951,15 @@ x_i \sim N(b, W W^T + \Psi)
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\textwidth]{fig/pPCA_h.png}
+\includegraphics[width=0.6\textwidth]{fig/pPCA_h.png}
 \caption{Data from a pPCA model with $W = (-1, 3)^T$, $b = (0.5, 2)$ and $\sigma^2 = 1$}
 \end{figure}
+$b$ sets the center, $W$ the latent direction and scale, and $\sigma^2$ the noise variance.
+\[
+h=1,\quad \epsilon=0
+\quad\Longrightarrow\quad
+x=b+Wh=(-0.5,5)^T.
+\]
 
 \end{frame}
 
@@ -963,7 +969,7 @@ x_i \sim N(b, W W^T + \Psi)
 \begin{itemize}
 \item Probabilistic PCA
 \[
-x_i = b +  W h_i^T + \epsilon_i
+x_i = b + W h_i + \epsilon_i
 \]
 \pause
 \item We can now {\color{uured} estimate our parameters} using EM \\ (or Bayesian methods)
@@ -980,14 +986,13 @@ x_i = b +  W h_i^T + \epsilon_i
 \begin{itemize}
 \item Probabilistic PCA
 \[
-x_i = b +  W h_i^T + \epsilon_i
+x_i = b + W h_i + \epsilon_i
 \]
 where $\epsilon \sim N(\mathbf{0}, \Psi)$
 \item pPCA is closely connected to PCA and Factor Analysis:
 \begin{itemize}
-\item As $\sigma^2 \to 0$, noise vanishes and the latent-variable model
-reduces to finding \emph{directions of maximal variance}, i.e. \uured{PCA}.
-\item $\Psi = \text{diag}(\sigma_1, ..., \sigma_p, ..., \sigma_P)$: pPCA $\rightarrow$ {\color{uured} Factor Analysis},
+\item Maximum-likelihood pPCA recovers the \uured{PCA subspace}, with an explicit noise model.
+\item $\Psi=\operatorname{diag}(\psi_1,\ldots,\psi_p)$, with $\psi_j>0$: {\color{uured} Factor Analysis},
 where
 \begin{itemize}
 \item $H$ can be seen as latent factors
@@ -1007,7 +1012,7 @@ z_i \sim p(z), \qquad x_i \mid z_i \sim p(x \mid z_i).
 Examples:
 \begin{itemize}
 \item Mixture models: \(z_i\) = cluster
-\item PCA / pPCA: \(z_i\) = latent factor
+\item pPCA: \(z_i\) = latent factor
 \item HMMs / State-space models: \(z_t\) = hidden state
 \end{itemize}
 \end{frame}
