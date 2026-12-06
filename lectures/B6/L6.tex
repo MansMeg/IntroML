@@ -110,7 +110,7 @@ In {\color{uured} unsupervised}  learning:
 \[
 \mathcal{D}_x = \{(x_i)\}_{i=1}^n
 \]
-\item We train a model $p(x)$ to {\color{uured} explain/model} $x$
+\item We learn structure in $x$, such as clusters, representations, or a density $p(x)$
 \item Our loss function (or model) can be the goal
 \end{itemize}
 \end{frame}
@@ -118,7 +118,7 @@ In {\color{uured} unsupervised}  learning:
 
 \begin{frame}{Unsupervised learning}
 
-{\color{uured} Goal}: Build a good (probabilistic) model $p(x)$ for $x$
+{\color{uured} One approach}: Build a probabilistic model $p(x)$ for $x$
 
 \pause
 
@@ -146,7 +146,7 @@ Common use cases for unsupervised learning:
 \item Two main (basic) approaches:
 \begin{itemize}
 \item {\color{uured} Clustering}: Finding similar {\color{uured} observations} (rows)
-\item {\color{uured} Dimensionality reduction}: Finding similar {\color{uured} variables} (columns)
+\item {\color{uured} Dimensionality reduction}: Representing observations using fewer (latent) variables
 \end{itemize}
 \pause
 \item Commonly, we use parametric probabilistic models\\ $p(x|\theta)$ where $\theta$ is unknown
@@ -176,7 +176,7 @@ where $d(h)$ is the decoder and $e(x)$ is the encoder.\pause
 \item In probabilistic models we can use the log-likelihood, $\mathcal{L}(x) = \log p(x)$, or {\color{uured} perplexity} (a function of the log-likelihood).
 \begin{itemize}
 \item {\color{uured} High} $\mathcal{L}(x)$: The observation is {\color{uured} well} explained by the model
-\item {\color{uured} Low loss} $\mathcal{L}(x)$: The observation is {\color{uured} badly} explained by the model
+\item {\color{uured} Low log-likelihood} $\mathcal{L}(x)$: The observation is {\color{uured} poorly} explained by the model
 \end{itemize}
 \item Evaluate log-likelihood on a \uured{held-out validation set}
 \end{itemize}
@@ -189,8 +189,8 @@ where $d(h)$ is the decoder and $e(x)$ is the encoder.\pause
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\textwidth]{fig/bi_data.png}
-\caption{A Neural Autoencoder (Wikipedia)}
+\includegraphics[width=0.8\textwidth]{fig/bi_data.png}
+\caption{Observed bivariate data.}
 \end{figure}
 
 \end{frame}
@@ -216,8 +216,8 @@ We can now \uured{generate new data} from $\hat{p}(x)$ as MVN($\hat{\mu},\hat{\S
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\textwidth]{fig/bi_model.png}
-\caption{A Neural Autoencoder (Wikipedia)}
+\includegraphics[width=0.8\textwidth]{fig/bi_model.png}
+\caption{Observed data and samples from the fitted Gaussian model.}
 \end{figure}
 
 \end{frame}
@@ -230,10 +230,26 @@ We can now \uured{generate new data} from $\hat{p}(x)$ as MVN($\hat{\mu},\hat{\S
 \begin{frame}{Latent variables}
 \begin{itemize}
 \item An {\color{uured} unobserved} or {\color{uured} hidden} variable or "factor"\pause
-\item A parameter specific to some or a few observations or features\pause
+\item An unobserved variable associated with an observation or sequence\pause
+\item Shared parameters describe the model; latent variables describe individual observations.
 \item Often these latent variables can be of \uured{main interest}
 \end{itemize}
 
+\end{frame}
+
+\begin{frame}{Latent-variable models (general form)}
+A latent-variable model assumes:
+\[
+z_i \sim p(z), \qquad x_i \mid z_i \sim p(x \mid z_i).
+\]
+Observed: $x_i$. Hidden: $z_i$. Model parameters are shared.
+
+Examples:
+\begin{itemize}
+\item Mixture models: \(z_i\) = cluster
+\item pPCA: \(z_i\) = latent factor
+\item HMMs / State-space models: \(z_t\) = hidden state
+\end{itemize}
 \end{frame}
 
 \begin{frame}{Example: Hidden Markov Model}
@@ -296,6 +312,14 @@ d_k(x_{i,k}, x_{j,k}) = (x_{i,k} - x_{j,k})^2
 
 \end{frame}
 
+\begin{frame}{Distance depends on feature scale}
+Rescaling a variable changes its influence on squared distance.
+\begin{itemize}
+\item In \texttt{faithful}, waiting times vary much more numerically than eruption durations.
+\item Standardization can give variables comparable influence. Choose scaling according to the purpose of the analysis.
+\end{itemize}
+\end{frame}
+
 \subsection{k-means}
 
 \begin{frame}{k-means}
@@ -323,10 +347,47 @@ L(m) = \sum_{i=1}^n \min_{k \in \{1,\ldots,K\}} \| x_i - m_k \|^2
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.9\textwidth]{fig/algo_10_1_kmeans.png}
-\caption{The k-means cluster algorithm (Garreth et al, 2013, Alg. 10.1).}
+\caption{The k-means cluster algorithm (James et al., 2013, Alg. 10.1).}
 \end{figure}
 
 
+\end{frame}
+
+\begin{frame}{k-means: One iteration}
+Observations: $0,2,8,10$. Current means: $m_1=1$, $m_2=5$.
+\begin{enumerate}
+\item Assign each observation to its nearest mean:
+\[
+\{0,2\}\longrightarrow1,\qquad \{8,10\}\longrightarrow2.
+\]
+\pause
+\item Recompute the means:
+\[
+m_1=\frac{0+2}{2}=1,\qquad m_2=\frac{8+10}{2}=9.
+\]
+\end{enumerate}
+For these assignments, fitting SSE decreases from $36$ to $4$.
+\end{frame}
+
+\begin{frame}{Assignment 6: fitting loss and WPS}
+For cluster $k$, let $n_k$ be its size and $m_k$ its mean. Define
+\[
+\mathrm{SSE}_k=\sum_{i:C_i=k}\|x_i-m_k\|^2.
+\]
+\[
+\underbrace{\sum_{k=1}^{K}\mathrm{SSE}_k}_{\text{usual k-means fitting loss}}
+\qquad\text{and}\qquad
+\underbrace{\sum_{k=1}^{K}n_k\,\mathrm{SSE}_k}_{\text{weighted WPS in Assignment 6}}.
+\]
+\begin{itemize}
+\item Mean and nearest-mean updates reduce or preserve SSE.
+\item \texttt{k\_means\_W()} returns the weighted WPS. It can rank clusterings differently and need not decrease at each update.
+\end{itemize}
+\begin{block}{Example}
+With cluster sizes 2 and 3 and cluster SSEs 10 and 16:\\
+$\mathrm{SSE}=10+16=26$, while $\mathrm{WPS}=2(10)+3(16)=68$.
+\end{block}
+{\footnotesize Reference: Hastie et al. (2009), Algorithm 14.1 and Equation 14.31.}
 \end{frame}
 
 
@@ -336,7 +397,7 @@ L(m) = \sum_{i=1}^n \min_{k \in \{1,\ldots,K\}} \| x_i - m_k \|^2
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.75\textwidth]{fig/fig_10_6_kmeans_algo.png}
-\caption{The k-means cluster algorithm (Garreth et al, 2013, Fig. 10.6).}
+\caption{The k-means cluster algorithm (James et al., 2013, Fig. 10.6).}
 \end{figure}
 
 \end{frame}
@@ -345,9 +406,9 @@ L(m) = \sum_{i=1}^n \min_{k \in \{1,\ldots,K\}} \| x_i - m_k \|^2
 \begin{frame}{k-means clustering}
 
 \begin{itemize}
-\item k-means finds {\color{uured} local modes}
+\item k-means finds {\color{uured} local minima}
 \item Re-run algorithm with many {\color{uured} different starting values}
-\item Choose the best by the \uured{best loss}
+\item Compare fitting SSE; Assignment 6 ranks runs using weighted WPS.
 \pause
 \item There exists many developments
 \begin{itemize}
@@ -358,10 +419,7 @@ L(m) = \sum_{i=1}^n \min_{k \in \{1,\ldots,K\}} \| x_i - m_k \|^2
 \pause
 \item Choosing the number of clusters \(K\), common approaches:
 \begin{itemize}
-\item Elbow method (within-cluster variance)
-\item Information criteria: AIC, BIC (mixture models)
-\item Cross-validated log-likelihood
-\item Bayesian nonparametrics (e.g.\ Dirichlet process mixtures)
+\item Elbow method using within-cluster SSE
 \end{itemize}
 \end{itemize}
 \end{frame}
@@ -372,7 +430,7 @@ L(m) = \sum_{i=1}^n \min_{k \in \{1,\ldots,K\}} \| x_i - m_k \|^2
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.75\textwidth]{fig/fig_10_7_kmeans_local_modes.png}
-\caption{The k-means cluster algorithm (Garreth et al, 2013, Fig. 10.7).}
+\caption{The k-means cluster algorithm (James et al., 2013, Fig. 10.7).}
 \end{figure}
 
 \end{frame}
@@ -395,7 +453,7 @@ L(m) = \sum_{i=1}^n \min_{k \in \{1,\ldots,K\}} \| x_i - m_k \|^2
 \end{figure}
 
 \pause
-We can solve these problems using {\color{uured} probabilistic models}
+GMMs can represent overlapping groups with different covariance shapes.
 
 \end{frame}
 
@@ -437,7 +495,7 @@ y_i \mid z_i=k \sim \phi(\cdot \mid \theta_k).
 \item Usually, we
 \begin{itemize}
 \item set $K$, and
-\item use the same density for all $k$.
+\item use the same distribution family for all $k$.
 \end{itemize}
 \pause
 \item We can simulate data from the model as {\color{uured} compound probability distribution}:
@@ -465,12 +523,18 @@ y_i \sim \phi_{z_i}(\theta_{z_i})
 \begin{itemize}
 \item The (finite) Gaussian mixture model:
 \[
-p(y_i) = \sum_{k=1}^K \pi_k \mathcal{N}(\mu_k, \Sigma_k)\,,
+p(y_i) = \sum_{k=1}^K \pi_k \mathcal{N}(y_i\mid\mu_k, \Sigma_k)\,,
 \]
 where $\mu_k$ and $\Sigma_k$ depend on the dimensionality of $y_i$.\pause
 % \item GMM is a {\color{uured} universal approximator} of densities
 % (Goodfellow et al. 2017, p. 67)
 % A Gaussian mixture model is a universal approximator of densities, in the sense that any smooth density can be approximated with any speciﬁc nonzero amount of error by a Gaussian mixture model with enough components.
+\item Choosing $K$ in mixture models:
+\begin{itemize}
+\item Information criteria: AIC, BIC
+\item Held-out or cross-validated log-likelihood
+\item Bayesian nonparametrics (e.g.\ Dirichlet process mixtures)
+\end{itemize}
 \end{itemize}
 
 \end{frame}
@@ -488,6 +552,8 @@ such that
 \int |p(x) - p_K(x)| \, dx < \varepsilon.
 \]
 Hence, Gaussian mixture models are {\color{uured}\textbf{universal approximators}} of probability densities.
+
+A fitted component need not correspond to a real-world group.
 
 \vspace{2mm}
 
@@ -535,14 +601,14 @@ where
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.5\textwidth]{fig/mix_models.png}
-\caption{Simulated mixture data with the latent variable $z$.}
+\caption{Simulated mixture data with component labels hidden.}
 \end{figure}
 
 \end{frame}
 
 \begin{frame}{Label switching}
 
-Finite mixture models are \emph{not identifiable} up to label permutation.
+Permuting component labels leaves the model density unchanged.
 
 The likelihood is invariant under relabeling of components:
 \[
@@ -565,13 +631,15 @@ Depends on your {\color{uured} data} ($y$).
 \pause
 
 \[
-p(y_i) = \sum_{k=1}^K \pi_k \text{Multinomial}(\mathbf{p}_k)
+p(y_i) = \sum_{k=1}^K \pi_k \operatorname{Multinomial}(y_i\mid n_i,\mathbf{p}_k)
 \]
+
+Here $n_i=\sum_j y_{ij}$ is the total count in observation $i$.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.25\textwidth]{fig/clu1.png}\includegraphics[width=0.25\textwidth]{fig/clu2.png}\\
-\includegraphics[width=0.25\textwidth]{fig/clu3.png}\includegraphics[width=0.25\textwidth]{fig/clu4.png}
+\includegraphics[width=0.22\textwidth]{fig/clu1.png}\includegraphics[width=0.22\textwidth]{fig/clu2.png}\\
+\includegraphics[width=0.22\textwidth]{fig/clu3.png}\includegraphics[width=0.22\textwidth]{fig/clu4.png}
 \caption{Mixture of Multinomials.}
 \end{figure}
 
@@ -586,7 +654,7 @@ p(y_i) = \sum_{k=1}^K \pi_k \text{Multinomial}(\mathbf{p}_k)
 \begin{itemize}
 \item We are interested in estimating $\theta_k$ and $\pi_k$ for the model
 \[
-y_i = \sum_{k=1}^K \pi_k \phi(\theta_k)\,,
+p(y_i\mid\pi,\theta) = \sum_{k=1}^K \pi_k\,\phi(y_i\mid\theta_k)\,.
 \]
 \item If we add a cluster indicators $\uured{\mathbf{z}}$ it is simpler...
 \pause
@@ -619,6 +687,7 @@ y_i = \sum_{k=1}^K \pi_k \phi(\theta_k)\,,
 =& \sum^N_{i=1} \sum_{k=1}^K I(z_i=k) \log \phi(y_i|\theta_k) + \\
 & I(z_i=k) \log(\pi_k)
 \end{align*}
+Here $I(z_i=k)=1$ when observation $i$ belongs to component $k$, and 0 otherwise. Both terms are summed over observations and components.
 \item So if we knew $\mathbf{z}$ it is essentially just maximizing $\mathcal{L}$ for each cluster separately.
 
 \end{itemize}
@@ -630,11 +699,11 @@ y_i = \sum_{k=1}^K \pi_k \phi(\theta_k)\,,
 
 \begin{itemize}
 \item But, we dont know $\mathbf{z}$.\pause
-\item Although, we could compute the {\color{uured} expected} cluster assignment
+\item Compute posterior membership probabilities, the expected assignment indicators:
 \[
 \gamma^{(t)}_{i,k}
 =
-\Pr(z_i = k \mid y_i, \theta^{(t)})
+\Pr(z_i = k \mid y_i, \pi^{(t)}, \theta^{(t)})
 =
 \frac{
 \pi_k^{(t)} \, \phi(y_i \mid \theta_k^{(t)})
@@ -645,7 +714,7 @@ y_i = \sum_{k=1}^K \pi_k \phi(\theta_k)\,,
 \pause
 \item $\gamma_{i}$ can be seen as observation $i$s {\color{uured} weights} or probability for each cluster
 \pause
-\item $\gamma_{i}$ is sometimes referred to as the {\color{uured} responsibility}.
+\item $\gamma_{i,k}=E[I(z_i=k)\mid y_i,\pi,\theta]$ is the \uured{responsibility} for component $k$.
 \end{itemize}
 
 \end{frame}
@@ -656,9 +725,9 @@ y_i = \sum_{k=1}^K \pi_k \phi(\theta_k)\,,
 \begin{itemize}
 \item Now, given $\gamma$ we can (hopefully) easier maximize $(\pi,\theta)$.\pause
 \[
-\theta^{(t+1)}
+(\pi^{(t+1)},\theta^{(t+1)})
 =
-\arg\max_(\pi,\theta)
+\underset{\pi,\theta}{\arg\max}
 \;
 \mathbb{E}_{z \mid y, \pi^{(t)}, \theta^{(t)}}
 \left[
@@ -673,10 +742,13 @@ y_i = \sum_{k=1}^K \pi_k \phi(\theta_k)\,,
 
 \uured{Note!} The E-step computes posterior probabilities of the latent variables. The M-step maximizes an expected log-likelihood using these probabilities as weights.
 
+\item In Gaussian mixtures, a component can collapse onto one observation as its variance tends to zero, making the likelihood unbounded. Variance constraints or regularization can help.
+
 \end{itemize}
 
 
 
+\end{frame}
 \end{frame}
 
 \begin{frame}{Example: EM for a Gaussian Mixture}
