@@ -891,6 +891,7 @@ J(b, W, H) = \sum_{i=1}^n \|x_i - (b + W h_i)\|^2.
 \begin{frame}{PCA: Conceptual depiction}
 
 \scriptsize
+\setlength{\arraycolsep}{2pt}
 
 \begin{figure}
 \begin{centering}
@@ -900,25 +901,25 @@ J(b, W, H) = \sum_{i=1}^n \|x_i - (b + W h_i)\|^2.
 \left[\begin{array}{ccc}
  & \text{ }\\
 \\
-\text{ } & X & \text{ }\\
+\text{ } & X_c & \text{ }\\
  & (n \times p)\text{ }\\
 \\
 \end{array}\right] & \approx & \left[\begin{array}{c}
 \\
 \\
-W\\
-(p\times k)\\
+H\\
+(n\times k)\\
 \\
 \end{array}\right] & \times & \left[\begin{array}{ccccc}
  &  & \text{ }\\
-\text{ } & \text{ } & H^T & \text{ } & \text{ }\\
- &  & (k\times n)
+\text{ } & \text{ } & W^T & \text{ } & \text{ }\\
+ &  & (k\times p)
 \end{array}\right]\\
 \\
 \end{array}
 \]
 \end{centering}
-\caption{Conceptual depiction of PCA.}
+\caption{PCA for centered data, $X_c=X-\mathbf{1}_n b^T$.}
 \label{matrix_decomposition_view}
 \end{figure}
 
@@ -932,11 +933,11 @@ W\\
 \item PCA is not a {\color{uured} probabilistic model}\pause
 \item Probabilistic PCA
 \[
-x_i = b +  W h_i^T + \epsilon_i
+x_i = b + W h_i + \epsilon_i
 \]
-where $\epsilon \sim N(\mathbf{0}, \Psi)$
+where $\epsilon_i\sim N(\mathbf{0},\Psi)$. The column vectors $h_i\in\mathbb{R}^k$ and $\epsilon_i\in\mathbb{R}^p$ are independent.
 \item In pPCA, we assume $\Psi = \sigma^2 \mathbf{I}$
-\item We also assume that $h_i \sim N(0, I)$\pause
+\item We also assume that $h_i \sim N(0, I)$. Here $W$ also sets the scale of latent variation.\pause
 \item We can integrate out $H$ and get the model
 \[
 x_i \sim N(b, W W^T + \Psi)
