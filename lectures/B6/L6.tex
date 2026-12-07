@@ -690,7 +690,7 @@ Here $n_i=\sum_j y_{ij}$ is the total count in observation $i$.
 \[
 p(y_i\mid\pi,\theta) = \sum_{k=1}^K \pi_k\,\phi(y_i\mid\theta_k)\,.
 \]
-\item If we add a cluster indicators $\uured{\mathbf{z}}$ it is simpler...
+\item If we add cluster indicators $\uured{\mathbf{z}}$ it is simpler...
 \pause
 \item Two approaches:
   \begin{itemize}
@@ -715,12 +715,11 @@ p(y_i\mid\pi,\theta) = \sum_{k=1}^K \pi_k\,\phi(y_i\mid\theta_k)\,.
 \mathcal{L}(\pi, \theta) = \sum^N_{i=1} \log \left( \sum_{k=1}^K \pi_k \phi(y_i|\theta_k)\right)
 \]
 \item This is difficult, although {\color{uured} if we only knew $\mathbf{z}$}...\pause
-\begin{align*}
-\mathcal{L}_{\text{full}}(\pi, \theta, \mathbf{z}) =& \sum^N_{i=1} \log \left( \sum_{k=1}^K I(z_i=k) \phi(y_i|\theta_k)\right) + \\
-& \log(\pi_k^{I(z_i=k)})\\
-=& \sum^N_{i=1} \sum_{k=1}^K I(z_i=k) \log \phi(y_i|\theta_k) + \\
-& I(z_i=k) \log(\pi_k)
-\end{align*}
+\[
+\mathcal{L}_{\text{full}}
+= \sum_{i=1}^N\sum_{k=1}^K I(z_i=k)
+\bigl[\log\pi_k+\log\phi(y_i\mid\theta_k)\bigr].
+\]
 Here $I(z_i=k)=1$ when observation $i$ belongs to component $k$, and 0 otherwise. Both terms are summed over observations and components.
 \item So if we knew $\mathbf{z}$ it is essentially just maximizing $\mathcal{L}$ for each cluster separately.
 
@@ -732,7 +731,7 @@ Here $I(z_i=k)=1$ when observation $i$ belongs to component $k$, and 0 otherwise
 \begin{frame}{The Expectation}
 
 \begin{itemize}
-\item But, we dont know $\mathbf{z}$.\pause
+\item But, we don't know $\mathbf{z}$.\pause
 \item Compute posterior membership probabilities, the expected assignment indicators:
 \[
 \gamma^{(t)}_{i,k}
@@ -829,16 +828,17 @@ y_2=2 & 0.119 & 0.881
 \mu_2^{\mathrm{new}}\approx1.762.
 \]
 Each component has effective count 1, so both mixing weights remain 0.5.
-Update variances using the same weights.
+Using unrounded responsibilities, both updated variances are $\approx0.420$ and both standard deviations are $\approx0.648$.
 \end{frame}
 
 \begin{frame}{Example: EM for a Gaussian Mixture}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\textwidth]{fig/algo_8_1_em_gaussian.png}
+\includegraphics[width=0.8\textwidth]{fig/algo_8_1_em_gaussian.png}
 \caption{The EM algorithm for a two-component Gaussian mixture (Hastie et al., 2009, Algorithm 8.1, Section 8.5.1).}
 \end{figure}
+Here $\gamma_i=\gamma_{i,2}$ and $\pi=\pi_2$. Assignment 6 stores standard deviations: take square roots of the updated variances.
 
 \end{frame}
 
@@ -921,12 +921,12 @@ Then EM assignments become hard clustering, recovering \uured{k-means}.
 \begin{frame}{Principal Component Analysis}
 
 \begin{itemize}
-\item {\color{uured} Basic idea}: We can summarize our data using $K$ principal components (PC)
+\item {\color{uured} Basic idea}: We can summarize our data using $k$ principal components (PC)
 \item The PCA "{\color{uured} model}" can be expressed as
 \[
 X \approx \mathbf{1}_n b^T + H W^T\,,
 \]
-where $H \in \mathbb{R}^{n \times k}$, $W \in \mathbb{R}^{p \times k}$, $b \in \mathbb{R}^{p}$ and $X \in \mathbb{R}^{n \times p}$. Here $\mathbf{1}_n$ is a column of ones. Rows are observations; $x_i$ and $h_i$ denote their column vectors.
+where $H \in \mathbb{R}^{n \times k}$, $W \in \mathbb{R}^{p \times k}$, $b \in \mathbb{R}^{p}$ and $X \in \mathbb{R}^{n \times p}$. Here $b=\bar{x}$ is the sample mean vector and $\mathbf{1}_n$ a column of ones. Rows are observations; $x_i$ and $h_i$ denote their column vectors.
 \item $H$ can be seen as {\color{uured} latent factors}
 \pause
 \item $W$ can be seen as {\color{uured} factor loadings}
@@ -1007,6 +1007,7 @@ where $\epsilon_i\sim N(\mathbf{0},\Psi)$. The column vectors $h_i\in\mathbb{R}^
 \[
 x_i \sim N(b, W W^T + \Psi)
 \]
+\item Off-diagonal entries of $WW^T$ give covariances. For $W=(-1,3)^T$, the two observed variables have covariance $(-1)(3)=-3$.
 \end{itemize}
 
 \end{frame}
@@ -1016,8 +1017,8 @@ x_i \sim N(b, W W^T + \Psi)
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.6\textwidth]{fig/pPCA_h.png}
-\caption{Data from a pPCA model with $W = (-1, 3)^T$, $b = (0.5, 2)$ and $\sigma^2 = 1$}
+\includegraphics[width=0.55\textwidth]{fig/pPCA_h.png}
+\caption{Data from a pPCA model with $W = (-1, 3)^T$, $b = (0.5, 2)$ and $\sigma^2 = 1$. Colour shows $h$, known because these data were simulated.}
 \end{figure}
 $b$ sets the center, $W$ the latent direction and scale, and $\sigma^2$ the noise variance.
 \[
@@ -1026,6 +1027,22 @@ h=1,\quad \epsilon=0
 x=b+Wh=(-0.5,5)^T.
 \]
 
+\end{frame}
+
+\begin{frame}{Pair discussion: More noise in pPCA}
+\uured{Pairs, 1--2 minutes}
+
+\[
+x=b+Wh+\epsilon,\qquad \epsilon\sim N(0,\sigma^2 I).
+\]
+Keep $b$ and $W$ fixed, and increase $\sigma^2$ from 1 to 4.
+\begin{itemize}
+\item How would the data cloud in the preceding plot change?
+\item What would stay the same?
+\end{itemize}
+\pause
+
+\textbf{Answer:} The noise standard deviation doubles from 1 to 2. Points spread more in every direction around the same line $b+Wh$. The center and latent direction stay the same.
 \end{frame}
 
 
@@ -1038,6 +1055,7 @@ x_i = b + W h_i + \epsilon_i
 \]
 \pause
 \item We can now {\color{uured} estimate our parameters} using EM \\ (or Bayesian methods)
+\item For dimensionality reduction, infer $h_i$ from $x_i$, for example using the posterior mean $E[h_i\mid x_i]$.
 \item Enables us to {\color{uured} combine with other models} \\ (e.g. mixture of pPCA)
 \pause
 \item And as we will see next week, is the {\color{uured} basic building block} for many high-dimensional problems
@@ -1057,6 +1075,7 @@ where $\epsilon \sim N(\mathbf{0}, \Psi)$
 \item pPCA is closely connected to PCA and Factor Analysis:
 \begin{itemize}
 \item Maximum-likelihood pPCA recovers the \uured{PCA subspace}, with an explicit noise model.
+\item One factor: $\lambda_1=\|W\|^2+\sigma^2$ is the leading covariance eigenvalue. Scale its eigenvector by $\sqrt{\lambda_1-\sigma^2}$ to recover $W$, up to sign.
 \item $\Psi=\operatorname{diag}(\psi_1,\ldots,\psi_p)$, with $\psi_j>0$: {\color{uured} Factor Analysis},
 where
 \begin{itemize}
@@ -1066,6 +1085,23 @@ where
 \end{itemize}
 \end{itemize}
 
+\end{frame}
+
+\begin{frame}{Pair discussion: What is hidden?}
+\uured{Pairs, 1--2 minutes}
+
+\begin{align*}
+\text{GMM:}\quad & y_i\mid z_i=k\sim N(\mu_k,\Sigma_k),\\
+\text{pPCA:}\quad & x_i=b+Wh_i+\epsilon_i.
+\end{align*}
+For each model, what is the latent representation? Is it discrete or continuous, and what does it describe?
+\pause
+
+\textbf{Answer:}
+\begin{itemize}
+\item GMM: $z_i$ is a discrete component label, describing membership in one of $K$ components.
+\item pPCA: $h_i$ is a continuous vector, describing the observation's position in a lower-dimensional space.
+\end{itemize}
 \end{frame}
 
 \begin{frame}{Latent-variable models (general form)}
