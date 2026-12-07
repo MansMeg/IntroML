@@ -71,6 +71,26 @@
 \section{Introduction to unsupervised learning}
 \frame{\sectionpage}
 
+
+\begin{frame}{Pair discussion: How many groups?}
+\uured{Pairs, 1--2 minutes}
+
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\includegraphics[width=\linewidth]{fig/iris_unsupervised.png}
+\end{column}
+\begin{column}{0.48\textwidth}
+How many groups do you see? Explain what makes observations belong together.
+
+Does your partner suggest the same grouping?
+\end{column}
+\end{columns}
+\pause
+
+\textbf{Possible answer:} The plot alone does not determine one correct grouping. Different choices of similarity or model can give different clusters.
+\end{frame}
+
+
 \begin{frame}{Supervised and Unsupervised learning}
 
 \begin{figure}[h]
@@ -150,7 +170,7 @@ Common use cases for unsupervised learning:
 \end{itemize}
 \pause
 \item Commonly, we use parametric probabilistic models\\ $p(x|\theta)$ where $\theta$ is unknown
-\item {\color{uured} Learning problem}: Learn $\theta$ to explain the data as good as possible
+\item {\color{uured} Learning problem}: Learn $\theta$ to explain the data as well as possible
 \end{itemize}
 
 \end{frame}
@@ -336,7 +356,7 @@ L(m) = \sum_{i=1}^n \min_{k \in \{1,\ldots,K\}} \| x_i - m_k \|^2
 \item {\color{uured} Hyperparameter}: $K$ (the number of clusters)
 \item {\color{uured} Parameters}:  $\mathbf{m}$ (a $K \times P$ matrix).
 \pause
-\item The combinatorial assignment problem has $K^n$ possible clusterings, making global optimization infeasible.
+\item There are $K^n$ possible label assignments, so exhaustive search quickly becomes impractical.
 \end{itemize}
 
 \end{frame}
@@ -367,6 +387,24 @@ m_1=\frac{0+2}{2}=1,\qquad m_2=\frac{8+10}{2}=9.
 \]
 \end{enumerate}
 For these assignments, fitting SSE decreases from $36$ to $4$.
+\end{frame}
+
+\begin{frame}{Pair discussion: One k-means update}
+\uured{Pairs, 1--2 minutes}
+
+Observations: $0,2,8,12$. Current means: $m_1=1$, $m_2=6$.
+\begin{itemize}
+\item Assign each observation to its nearest mean.
+\item What are the means after one update?
+\item Why can these two steps not increase the fitting SSE?
+\end{itemize}
+\pause
+
+\textbf{Answer:} The clusters are $\{0,2\}$ and $\{8,12\}$.
+\[
+m_1=\frac{0+2}{2}=1,\qquad m_2=\frac{8+12}{2}=10.
+\]
+Nearest-mean assignments minimize each point's squared error. The mean minimizes squared error within each cluster.
 \end{frame}
 
 \begin{frame}{Assignment 6: fitting loss and WPS}
@@ -410,7 +448,7 @@ $\mathrm{SSE}=10+16=26$, while $\mathrm{WPS}=2(10)+3(16)=68$.
 \item Re-run algorithm with many {\color{uured} different starting values}
 \item Compare fitting SSE; Assignment 6 ranks runs using weighted WPS.
 \pause
-\item There exists many developments
+\item There are many extensions
 \begin{itemize}
 \item scaling to large data
 \pause
@@ -480,7 +518,7 @@ y_i \mid z_i=k \sim \phi(\cdot \mid \theta_k).
 \item The parts of a (finite) mixture model:
 \begin{itemize}
 \item The number of components: $K$\pause
-\item The proportions of observation from component $k$: $\pi_k$\pause
+\item The mixing proportion for component $k$: $\pi_k$\pause
 \item The density of component $k$: $\phi_k$\pause
 \item The parameters of component $k$: $\theta_k$
 \end{itemize}
@@ -498,7 +536,7 @@ y_i \mid z_i=k \sim \phi(\cdot \mid \theta_k).
 \item use the same distribution family for all $k$.
 \end{itemize}
 \pause
-\item We can simulate data from the model as {\color{uured} compound probability distribution}:
+\item We can simulate data from the model as a {\color{uured} compound probability distribution}:
 \begin{enumerate}
 \item Simulate cluster assignments for all $i$:
 \[
@@ -525,41 +563,16 @@ y_i \sim \phi_{z_i}(\theta_{z_i})
 \[
 p(y_i) = \sum_{k=1}^K \pi_k \mathcal{N}(y_i\mid\mu_k, \Sigma_k)\,,
 \]
-where $\mu_k$ and $\Sigma_k$ depend on the dimensionality of $y_i$.\pause
+where $\mu_k$ and $\Sigma_k$ depend on the dimensionality of $y_i$.
 % \item GMM is a {\color{uured} universal approximator} of densities
 % (Goodfellow et al. 2017, p. 67)
 % A Gaussian mixture model is a universal approximator of densities, in the sense that any smooth density can be approximated with any speciﬁc nonzero amount of error by a Gaussian mixture model with enough components.
-\item Choosing $K$ in mixture models:
-\begin{itemize}
-\item Information criteria: AIC, BIC
-\item Held-out or cross-validated log-likelihood
-\item Bayesian nonparametrics (e.g.\ Dirichlet process mixtures)
-\end{itemize}
 \end{itemize}
 
 \end{frame}
 
 
-\begin{frame}{GMM as Universal Approximators}
 
-Let $p(x)$ be any continuous probability density on $\mathbb{R}^d$ with compact support.
-For any $\varepsilon > 0$, there exists a Gaussian mixture model
-\[
-p_K(x) = \sum_{k=1}^K \pi_k \, \mathcal{N}(x \mid \mu_k, \sigma_k^2 \mathbf{I})
-\]
-such that
-\[
-\int |p(x) - p_K(x)| \, dx < \varepsilon.
-\]
-Hence, Gaussian mixture models are {\color{uured}\textbf{universal approximators}} of probability densities.
-
-A fitted component need not correspond to a real-world group.
-
-\vspace{2mm}
-
-For an indepth proof, see Nguyen et. al (2020). \emph{Approximation by finite mixtures of continuous density functions that vanish at infinity} Cogent Mathematics and Statistics
-
-\end{frame}
 
 \begin{frame}{Example: Simulate data from a GMM}
 
@@ -603,6 +616,27 @@ where
 \includegraphics[width=0.5\textwidth]{fig/mix_models.png}
 \caption{Simulated mixture data with component labels hidden.}
 \end{figure}
+
+\end{frame}
+
+\begin{frame}{GMM as Universal Approximators}
+
+Let $p(x)$ be any continuous probability density on $\mathbb{R}^d$ with compact support.
+For any $\varepsilon > 0$, there exists a Gaussian mixture model
+\[
+p_K(x) = \sum_{k=1}^K \pi_k \, \mathcal{N}(x \mid \mu_k, \sigma_k^2 \mathbf{I})
+\]
+such that
+\[
+\int |p(x) - p_K(x)| \, dx < \varepsilon.
+\]
+Hence, Gaussian mixture models are {\color{uured}\textbf{universal approximators}} of probability densities.
+
+A fitted component need not correspond to a real-world group.
+
+\vspace{2mm}
+
+For an indepth proof, see Nguyen et. al (2020). \emph{Approximation by finite mixtures of continuous density functions that vanish at infinity} Cogent Mathematics and Statistics
 
 \end{frame}
 
@@ -712,7 +746,7 @@ Here $I(z_i=k)=1$ when observation $i$ belongs to component $k$, and 0 otherwise
 }
 \]
 \pause
-\item $\gamma_{i}$ can be seen as observation $i$s {\color{uured} weights} or probability for each cluster
+\item $\gamma_{i}$ contains observation $i$'s {\color{uured} weights} or probabilities for the clusters
 \pause
 \item $\gamma_{i,k}=E[I(z_i=k)\mid y_i,\pi,\theta]$ is the \uured{responsibility} for component $k$.
 \end{itemize}
@@ -720,10 +754,34 @@ Here $I(z_i=k)=1$ when observation $i$ belongs to component $k$, and 0 otherwise
 \end{frame}
 
 
+\begin{frame}{Pair discussion: Which component?}
+\uured{Pairs, 1--2 minutes}
+
+For one observation $y_i$:
+\[
+\begin{array}{c|cc}
+ & k=1 & k=2\\ \hline
+\pi_k & 0.4 & 0.6\\
+\phi(y_i\mid\theta_k) & 0.3 & 0.1
+\end{array}
+\]
+What are the posterior membership probabilities? Which component is more likely before and after observing $y_i$, and why?
+\pause
+
+\textbf{Answer:}
+\[
+(\gamma_{i,1},\gamma_{i,2})
+=\frac{(0.12,0.06)}{0.18}
+=\left(\frac{2}{3},\frac{1}{3}\right).
+\]
+Component 2 has the larger prior weight. The observed value favours component 1 because its component density is three times as large.
+\end{frame}
+
+
 \begin{frame}{The Maximization}
 
 \begin{itemize}
-\item Now, given $\gamma$ we can (hopefully) easier maximize $(\pi,\theta)$.\pause
+\item Now, given $\gamma$ we can (hopefully) more easily maximize $(\pi,\theta)$.\pause
 \[
 (\pi^{(t+1)},\theta^{(t+1)})
 =
@@ -736,8 +794,8 @@ Here $I(z_i=k)=1$ when observation $i$ belongs to component $k$, and 0 otherwise
 \]
 \item We usually choose $\phi$ (the density) so the maximization
 \begin{itemize}
-\item is a nice analytical expression.
-\item end up with a weighted MLE.
+\item has a closed-form solution.
+\item gives a weighted MLE.
 \end{itemize}
 
 \uured{Note!} The E-step computes posterior probabilities of the latent variables. The M-step maximizes an expected log-likelihood using these probabilities as weights.
@@ -794,11 +852,11 @@ Update variances using the same weights.
 \item Under regularity conditions, EM approaches a stationary point. Use multiple initializations.\pause
 \item Each exact E/M iteration increases or preserves the observed-data likelihood
 \begin{itemize}
-\item Can be proven straightforward using Jensen’s inequality% (see optional assignment)
+\item Can be proved using Jensen's inequality% (see optional assignment)
 \end{itemize}
 \pause
 \item The final $\gamma_i$ gives \uured{posterior membership probabilities}.\\
-Hence, the EM algorithm is a {\color{uured} soft clustering} approach.
+For mixture models, EM gives \uured{soft cluster memberships}.
 \end{itemize}
 \pause
 \item Expanding the likelihood with latent variables ($z$) is called {\color{uured} data augmentation}.
@@ -823,13 +881,20 @@ Gaussian mixture with equal, spherical covariances
 \]
 where \(\sigma^2 \to 0\).
 Then EM assignments become hard clustering, recovering \uured{k-means}.
-\item Hard assignments recover \uured{k-means} under this spherical small-variance limit.\pause
 \pause
 \item \uured{Stochastic EM}: Sample assignments using $\gamma$, then maximize over the parameters.\pause
 \item \uured{Gibbs sampling}: Alternate sampling assignments and parameters from their conditional posterior distributions.
 
 \end{itemize}
 
+\end{frame}
+
+\begin{frame}{Choosing $K$ in mixture models}
+\begin{itemize}
+\item Information criteria: AIC, BIC
+\item Held-out or cross-validated log-likelihood
+\item Optional: Bayesian nonparametrics (e.g.\ Dirichlet process mixtures)
+\end{itemize}
 \end{frame}
 
 \section{Probabilistic PCA}
