@@ -178,30 +178,30 @@ x \mid h \sim \mathcal{N}(d_{\theta}(h), \sigma^2 I).
 
 
 \begin{frame}{PCA and autoencoders}
-
+\setlength{\parskip}{1mm}
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovecaptionskip}{1pt}
 \begin{itemize}
-\item A linear autoencoder: $e_\phi(x) = W_\phi$ x, and $d_\theta(h) = W_\phi$ h
-\item We want to minimize the loss (ignoring $b$/the mean):
+\item A linear autoencoder: $e_\phi(x)=W_\phi x$, $d_\theta(h)=W_\theta h$
+\item For centered data, minimize
 \[
-L(\theta,\phi)
-= \sum_{i=1}^N \left\| x_i - W_{\theta} W_{\phi} x_i \right\|_2^2
+L(\theta,\phi)=\sum_{i=1}^N\|x_i-W_\theta W_\phi x_i\|_2^2.
 \]
 \pause
 \item Remember \uured{PCA loss}:
 \[
-L(P) = \sum_{i=1}^N (x_i - P_q P_q^T x_i)^2\,,
+L(P_q)=\sum_{i=1}^N\|x_i-P_qP_q^Tx_i\|_2^2,
 \]
-where $P$ is an orthogonal matrix of rank $q$.
+where $P_q\in\mathbb R^{p\times q}$ and $P_q^TP_q=I_q$.
 \pause
-\item \uured{Hence}: PCA can be seen as an linear autoencoder (under squared loss and orthonormal constraints)
+\item PCA is a linear autoencoder with squared loss and orthonormal projection directions.
 \end{itemize}
-
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.6\textwidth]{fig/Rocca_PCA_as_autoencoder2.png}
+\includegraphics[width=0.33\textwidth]{fig/Rocca_PCA_as_autoencoder2.png}
 \caption{PCA as autoencoder (Rocca, 2019)}
 \end{figure}
-
 \end{frame}
 
 
@@ -240,12 +240,12 @@ where $P$ is an orthogonal matrix of rank $q$.
 \begin{itemize}
 \item Remember the pPCA model (with $z$ as latent variable):
 \[
-x_i \sim N(\uured{b +  W} z_i, \sigma^2 I)
+x_i\mid z_i \sim N(\uured{b + W}z_i, \sigma^2 I)
 \]
 \pause
 \item Now, swap the simple parameters with a neural network
 \[
-x_i \sim N(\uured{\text{NeuralNetwork}}_\theta (z_i), \sigma I)
+x_i\mid z_i \sim N(\uured{\text{NeuralNetwork}}_\theta(z_i), \sigma^2 I)
 \]
 \pause
 \item This is an example of a \uured{Deep Latent Variable model} (DLVM)%(a probabilistic decoder)
@@ -270,7 +270,7 @@ x_i \sim N(\uured{\text{NeuralNetwork}}_\theta (z_i), \sigma I)
 \item The (probabilistic) decoder $p(x|\theta, z)$: \uured{observation model}
 \end{enumerate}
 \pause
-\item Encoding the \uured{latent state as a distribution} forces the space to be "reasonable"/reduces overfitting
+\item The KL penalty toward the prior \uured{regularizes} the latent distributions
 \pause
 \item VAEs get their name from \uured{variational inference} (used in training)
 \end{itemize}
@@ -293,7 +293,7 @@ x_i \sim N(\uured{\text{NeuralNetwork}}_\theta (z_i), \sigma I)
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.6\textwidth]{fig/Kingma_Welling_2018_Fig_2_1.png}
+\includegraphics[width=0.58\textwidth]{fig/Kingma_Welling_2018_Fig_2_1.png}
 \caption{The Variational Autoencoder (Kingma and Welling, 2018, Fig. 2.1)}
 \end{figure}
 
@@ -309,11 +309,11 @@ In a variational autoencoder, the latent variable is assumed to follow a simple 
 z \sim p(z) = \mathcal{N}(0, I).
 \]
 
-This prior defines where encoded data points are allowed to live in latent space.
+The KL penalty encourages encoder distributions to resemble this prior.
 
 \begin{itemize}
-  \item Prevents arbitrary or irregular latent encodings
-  \item Encourages continuity and smooth interpolation
+  \item Discourages large departures from the prior
+  \item Can support smooth interpolation in latent space
   \item Enables easy generation by sampling from $p(z)$
 \end{itemize}
 
@@ -324,7 +324,7 @@ This prior defines where encoded data points are allowed to live in latent space
 \item The probabilistic decoder $p(x|\theta, z)$ (\uured{ observation model})
 \item Usually a Normal distribution:
 \[
-x_i \sim N(\text{NeuralNetwork}(z,\theta), \sigma_\theta^2 I)
+x_i\mid z_i \sim N(\text{NeuralNetwork}(z_i,\theta), \sigma_\theta^2 I)
 \]
 \item $x_i$ for observation $i$ depends non-linearly on the latent state $z_i$
 \pause
@@ -349,9 +349,9 @@ x_i \sim N(\text{NeuralNetwork}(z,\theta), \sigma_\theta^2 I)
 \pause
 \item We assume that $q_\phi(z|x)$ follows a specific distribution. Commonly:
 \[
-z \sim N(\mu, \Sigma_\phi)
+z\mid x \sim N(\mu_\phi(x), \Sigma_\phi(x))
 \]
-where $\Sigma_\phi = \operatorname{diag}\!\left(\sigma_{1,\phi}^2, \ldots, \sigma_{d,\phi}^2\right)$ (diagonal covariance) in practice.
+where $\Sigma_\phi(x)=\operatorname{diag}\!\left(\sigma_{1,\phi}^2(x),\ldots,\sigma_{d,\phi}^2(x)\right)$ in practice.
 \pause
 \item A neural network learns the parameters $\mu$ and $\Sigma_\phi$
 \[
@@ -359,7 +359,7 @@ where $\Sigma_\phi = \operatorname{diag}\!\left(\sigma_{1,\phi}^2, \ldots, \sigm
 \]
 and
 \[
-\log \sigma_{d,\phi}^2(x) = \text{NeuralNetwork}(x,\phi_\Sigma)\,.
+\log \sigma_{\phi}^2(x) = \text{NeuralNetwork}(x,\phi_\Sigma)\,,
 \]
 \pause
 \item \uured{ Result}: $z_i$ for observation $i$ depends non-linearly on $x_i$
@@ -396,7 +396,7 @@ and
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.6\textwidth]{fig/Kingma_Welling_2018_Fig_2_1.png}
+\includegraphics[width=0.58\textwidth]{fig/Kingma_Welling_2018_Fig_2_1.png}
 \caption{The Variational Autoencoder (Kingma and Welling, 2018, Fig. 2.1)}
 \end{figure}
 \end{frame}
@@ -435,6 +435,7 @@ and
 %\end{frame}
 
 \begin{frame}{The Kullback--Leibler (KL) Divergence}
+\setlength{\parskip}{2mm}
 
 \uured{What is it?}
 
@@ -461,8 +462,7 @@ For two distributions \( p \) and \( q \):
 \begin{itemize}
   \item \( \mathrm{D}_{\mathrm{KL}}(p \,\|\, q) \ge 0 \)
   \item \( \mathrm{D}_{\mathrm{KL}}(p \,\|\, q) = 0 \) iff \( p = q \)
-  \item Not symmetric:
-  \( \mathrm{D}_{\mathrm{KL}}(p \,\|\, q) \neq \mathrm{D}_{\mathrm{KL}}(q \,\|\, p) \)
+  \item Not symmetric in general: reversing $p$ and $q$ can change the value.
 \end{itemize}
 
 % \vspace{0.3cm}
@@ -479,6 +479,7 @@ For two distributions \( p \) and \( q \):
 
 
 \begin{frame}{From the marginal likelihood to the ELBO}
+\setlength{\parskip}{1mm}
 
 \uured{Goal:} Compute or maximize the marginal log-likelihood
 \[
@@ -500,11 +501,13 @@ For two distributions \( p \) and \( q \):
 
 \uured{Step 2: Introduce a variational distribution}
 \[
+\begin{aligned}
 \log p_{\theta}(x)
-=
-\log \int q_{\phi}(z \mid x)
-\frac{p_{\theta}(x,z)}{q_{\phi}(z \mid x)}\,dz = \log \mathbb{E}_{q_{\phi}(z \mid x)}
+&=\log \int q_{\phi}(z \mid x)
+\frac{p_{\theta}(x,z)}{q_{\phi}(z \mid x)}\,dz\\
+&=\log \mathbb{E}_{q_{\phi}(z \mid x)}
 \left[ \frac{p_{\theta}(x,z)}{q_{\phi}(z \mid x)}\right]
+\end{aligned}
 \]
 
 {\small (This equality always holds as long as \( q_{\phi}(z \mid x) > 0 \).)}
