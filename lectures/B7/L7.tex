@@ -564,20 +564,17 @@ p_{\theta}(z \mid x)
 
 \uured{Interpretation:}
 \begin{itemize}
-  \item Maximizing the ELBO \emph{increases} \( \log p_{\theta}(x) \)
-  \item Minimizes the gap between \( q_{\phi}(z \mid x) \) and \( p_{\theta}(z \mid x) \)
-  \item The KL term regularizes the latent space by pushing $q_\phi(z \mid x)$ toward the prior $\mathcal{N}(0, I)$.
+  \item The displayed KL measures the approximation gap to the true posterior.
+  \item Optimizing the bound does not guarantee likelihood improvement or gap reduction at every update.
 \end{itemize}
 
 %\vspace{0.3cm}
 
 \uured{Important:}
 \[
-\mathcal{L}_{\theta,\phi}(x) \le \log p_{\theta}(x),
-\quad
-\text{with equality iff }
-q_{\phi}(z \mid x) = p_{\theta}(z \mid x)
+\mathcal{L}_{\theta,\phi}(x) \le \log p_{\theta}(x).
 \]
+Equality holds iff $q_\phi(z\mid x)=p_\theta(z\mid x)$.
 
 \end{frame}
 
@@ -660,7 +657,7 @@ We want to maximize the ELBO with respect to encoder and decoder parameters:
 
 The variational posterior is Gaussian:
 \[
-q_{\phi}(z \mid x) = \mathcal{N}\bigl(\mu_{\phi}(x), \sigma^2_{\phi}(x) I\bigr)
+q_{\phi}(z \mid x) = \mathcal{N}\bigl(\mu_{\phi}(x), \operatorname{diag}(\sigma^2_{\phi}(x))\bigr)
 \]
 
 %\vspace{0.3cm}
@@ -680,8 +677,8 @@ z = g(\phi, x, \epsilon) = \mu_{\phi}(x) + \sigma_{\phi}(x) \odot \epsilon,
 
 \begin{itemize}
   \item Randomness is now isolated in \( \epsilon \)
-  \item \( z = g(\phi, x, \epsilon)\) is a differentiable function of \( \phi \)
-  \item \uured{Enables backpropagation through the sampling step}
+  \item $z=g(\phi,x,\epsilon)$ is differentiable in $\phi$, enabling backpropagation.
+  \item In code, use $\exp(0.5\,\texttt{z\_log\_var})$ for $\sigma_\phi(x)$.
 \end{itemize}
 
 \end{frame}
@@ -705,13 +702,10 @@ z = g(\phi, x, \epsilon) = \mu_{\phi}(x) + \sigma_{\phi}(x) \odot \epsilon,
 
 \uured{Monte Carlo approximation}
 
-Using one sample \( \epsilon^{(1)} \sim \mathcal{N}(0,1) \):
+Using one sample $\epsilon^{(1)}\sim\mathcal N(0,I)$, let $z^{(1)}=g(\phi,x,\epsilon^{(1)})$:
 \[
-\mathcal{L}_{\theta,\phi}(x)
-\approx
-\log p_{\theta}(x, g(\phi,x,\epsilon^{(1)}) )
--
-\log q_{\phi}(g(\phi,x,\epsilon^{(1)}) \mid x)
+\widehat{\mathcal L}_{\theta,\phi}(x)
+=\log p_\theta(x,z^{(1)})-\log q_\phi(z^{(1)}\mid x)
 \]
 
 % \vspace{0.3cm}
@@ -720,7 +714,7 @@ Using one sample \( \epsilon^{(1)} \sim \mathcal{N}(0,1) \):
 
 \begin{itemize}
   \item Use stochastic gradient ascent (or descent on \(-\)ELBO)
-  \item Gradients flow through \( \mu_{\phi}(x) \) and \( \sigma_{\phi}(x) \) and we can compute $ \nabla \mathcal{L}_{\theta,\phi}(x)$
+  \item Backpropagate through $\mu_\phi(x)$ and $\sigma_\phi(x)$ to estimate the gradient $\widehat{\nabla}_{\theta,\phi}\mathcal L_{\theta,\phi}(x)$.
   \item One or few samples $\epsilon$ per datapoint is usually sufficient
 \end{itemize}
 
@@ -791,8 +785,8 @@ Using one sample \( \epsilon^{(1)} \sim \mathcal{N}(0,1) \):
 \begin{itemize}
 \item Benefits of VAE:
 \begin{itemize}
-\item Get a more \uured{interpretable} latent state
-\item We can estimate \uured{uncertainty} (but its usually bad)
+\item Learn a compact \uured{probabilistic representation}
+\item Represent latent \uured{uncertainty} through the approximate posterior
 \item \uured{Regularize} the latent state
 \item We can inject knowledge in our latent state
 \end{itemize}
@@ -816,7 +810,7 @@ Using one sample \( \epsilon^{(1)} \sim \mathcal{N}(0,1) \):
   \item Latent variable model: \( z \sim p(z) \)
   \item Trained by maximizing the ELBO
   \item Fast sampling (one forward pass)
-  \item Compact, interpretable latent space
+  \item Often uses a compact latent space
   \item Often produce blurrier samples
 \end{itemize}
 
