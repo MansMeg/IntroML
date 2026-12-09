@@ -959,7 +959,26 @@ Relies on the \uured{ bag-of-word} assumption
 \end{frame}
 
 
+\begin{frame}{Pair discussion: Can a document mix topics?}
+Consider one document:
+\begin{quote}
+The boat reached the bank. The bank approved a loan.
+\end{quote}
+\uured{Pairs, 1--2 minutes:}
+\begin{itemize}
+\item Must every token in this document share a topic?
+\item Could the two ``bank'' tokens have different topics? Does LDA use word order to tell them apart?
+\end{itemize}
+\pause
+\uured{Answer:}
+\begin{itemize}
+\item A document mixes topics; each token has its own topic assignment.
+\item The two assignments can differ, but LDA ignores word order and local sentence context.
+\end{itemize}
+\end{frame}
+
 \begin{frame}{Example of parameters  $\mathbf{z}$, $\Theta$ and $\Phi$}
+\setlength{\arraycolsep}{4pt}
 
 \[
 \begin{array}{ccccccc}
@@ -1059,9 +1078,9 @@ Mr. Sabbeth is charged with trying to conceal \$750,000 from his bank creditors 
 \item Markov Chain Monte Carlo (MCMC) %\cite{griffiths2004finding}
 \end{enumerate}
 \pause
-\item The Gibbs sampler is usually prefered
+\item We use Gibbs sampling in Assignment 7. Variational inference is also common.
 \pause
-\item Similar to (Stochastic) EM
+\item Gibbs sampling explores the posterior. Likelihood values can fluctuate between draws.
 \end{itemize}
 
 \end{frame}
@@ -1094,18 +1113,21 @@ type $v$.
 \end{frame}
 
 \begin{frame}{Gibbs sampler for LDA}
-
-Integrating out (collapsing) $\Theta$ and $\Phi$ %(\citet{Griffiths2004}):
-\begin{eqnarray*}
-p(\mathbf{z}|\mathbf{w}) & = & \int\int p(\mathbf{z},\Theta,\Phi|\mathbf{w})\cdot p(\mathbf{z},\Theta,\Phi)d\mbox{\ensuremath{\Phi}}d\mbox{\ensuremath{\Theta}}
-\end{eqnarray*}
-will result in the following Gibbs sampler:
-
+Integrating out (collapsing) $\Theta$ and $\Phi$:
 \[
-p(z_{i}=k|w_{i},\mathbf{z}_{\lnot i})\propto\underbrace{\frac{n_{k}^{(v)}+\beta}{n_{k}^{(v)}+V\beta}}_{type-topic\mbox{ }\mbox{(\ensuremath{\Phi})}}\cdot\underbrace{(n_{k}^{(d)}+\alpha)}_{topic-doc\mbox{ }\mbox{(\ensuremath{\Theta})}}
+p(\mathbf z\mid\mathbf w)
+=\int\!\int p(\mathbf z,\Theta,\Phi\mid\mathbf w)\,d\Phi\,d\Theta.
 \]
-where $n^{(v)}$ and $n^{(d)}$ are count matrices of size $D\times K$
-and $K\times V$.
+For token $i$ in document $d$, with word type $v=w_i$:
+\[
+p(z_i=k\mid\mathbf w,\mathbf z_{-i})\propto
+\underbrace{\frac{n_{kv}^{-i}+\beta}{n_{k\cdot}^{-i}+V\beta}}_{\text{type--topic }(\Phi)}
+\underbrace{(n_{dk}^{-i}+\alpha)}_{\text{topic--document }(\Theta)}.
+\]
+\begin{itemize}
+\item All counts exclude token $i$. Here $n_{k\cdot}^{-i}=\sum_v n_{kv}^{-i}$.
+\item Word counts $n^{(v)}$: $K\times V$. Document counts $n^{(d)}$: $D\times K$.
+\end{itemize}
 \end{frame}
 
 
@@ -1130,7 +1152,7 @@ n^{(v)}=\begin{array}{cccccc}
 \mbox{boat} & \mbox{shore} & \mbox{soccer} & \mbox{Zlatan} & \mbox{bank} & \mbox{money}\\
 2 & 2 & 0 & 0 & 1 & 0\\
 0 & 0 & 1 & 1 & 0 & 0\\
-0 & 0 & 0 & 0 & 2 & 2
+0 & 0 & 0 & 0 & 2 & 3
 \end{array}
 \]
 
@@ -1140,8 +1162,8 @@ n^{(v)}=\begin{array}{cccccc}
 \[
 n^{(d)}=\left[\begin{array}{ccc}
 3 & 0 & 0\\
-2 & 1 & 3\\
-0 & 2 & 3
+2 & 1 & 2\\
+0 & 1 & 3
 \end{array}\right]
 \]
 
@@ -1214,7 +1236,7 @@ n^{(d)}=\left[\begin{array}{ccc}
     \item Topic models are \uured{unsupervised} models for textual data\pause
     \item The \uured{Latent Dirichlet Allocation} is a popular model\pause
     \item A \uured{mixed membership model} (a mixture of multinomial mixtures model)\pause
-    \item Use Gibbs samplers for estimation
+    \item Assignment 7 uses Gibbs sampling. Variational inference is another option.
 \end{itemize}
 \end{frame}
 
