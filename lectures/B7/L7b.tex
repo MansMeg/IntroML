@@ -51,7 +51,7 @@
 \begin{frame}{What is a Large Language Model?}
 
 \begin{itemize}
-  \item Large Language Models (LLM) are commonly defined as:
+  \item Here we focus on generative, autoregressive LLMs:
   \begin{itemize}
       \item large natural language models
       \pause
@@ -73,16 +73,13 @@
 
 \end{frame}
 
-\begin{frame}{Comparing to pre-trained models (such as BERT)}
+\begin{frame}{Decoder-only LLMs compared with BERT}
 
 \begin{itemize}
-  \item Compared to pretrained language models (PLM), LLMs are:
-  \begin{itemize}
-      \item larger (billions or trillions, rather than millions of parameters)\pause
-      \item possible to use for in-context learning\pause
-      \item usually interacted with through prompts\pause
-      \item generate textual responses
-  \end{itemize}
+  \item Both BERT and these LLMs are \uured{pre-trained language models} (PLMs).\pause
+  \item BERT: bidirectional encoder trained to predict masked tokens.\pause
+  \item Decoder-only LLMs: predict next tokens and generate text.\pause
+  \item Prompts can include instructions and examples for in-context learning.
 \end{itemize}
 
 \end{frame}
@@ -176,6 +173,23 @@ Examples:
 
 \subsection{In-context learning (ICL)}
 
+\begin{frame}{In-context learning: A concrete example}
+Prompt: Use the examples to label the new review.
+\begin{center}
+\begin{tabular}{ll}
+\textbf{Review} & \textbf{Label}\\
+A wonderful film. & \texttt{dax}\\
+A dull film. & \texttt{wug}\\
+I loved it. & \texttt{dax}\\
+A boring film. & \texttt{?}
+\end{tabular}
+\end{center}
+\pause
+Expected continuation: \texttt{wug}.
+
+The examples specify the labels in the prompt; the model weights stay fixed.
+\end{frame}
+
 \begin{frame}{In-context learning (ICL)}
 
 "In context learning is a paradigm that allows language models to learn tasks given only a few examples in the form of demonstrations." (Dong et al., 2023)
@@ -209,18 +223,30 @@ where $I$ are the general instructions and $\theta$ are fixed pre-trained parame
 
 \end{frame}
 
+\begin{frame}{Pair discussion: What changes in ICL?}
+The preceding prompt uses labels \texttt{dax} and \texttt{wug}. You replace them with \texttt{A} and \texttt{B}, and the model follows the new labels.
+
+\uured{Pairs, 1--2 minutes:}
+\begin{itemize}
+\item Did the model need a weight update to use the new labels?
+\item How would adapting through fine-tuning differ?
+\end{itemize}
+\pause
+\uured{Answer:}
+\begin{itemize}
+\item ICL changes the context and conditional predictions; weights stay fixed.
+\item Fine-tuning uses optimization on training examples to update the weights.
+\end{itemize}
+\end{frame}
+
 
 \begin{frame}{In-context learning (ICL)}
 
 \begin{itemize}
 \item The problem: How to design the instructions ($I$) in a good way? \uured{Prompt engineering}.
 \pause
-\item What happens under the hood? \uured{We position the model in embeddings space.}
-\item What is good can be unintuitive?
-\begin{itemize}
-\item "Take a deep breath and think hard." %TODO: Fix citation
-\item Being nice. %TODO: Fix citation
-\end{itemize}
+\item The prompt changes internal representations and next-token probabilities; the weights stay fixed.
+\item Effects of prompt wording depend on the model and task.
 \pause
 \item The effectiveness of ICL is highly affected by the \uured{design of demonstrations} (Zhou et al., 2023) %[350, 370, 371]
 \end{itemize}
@@ -291,14 +317,15 @@ where $I$ are the general instructions and $\theta$ are fixed pre-trained parame
 
 \begin{frame}{Hallucinations: What is it?}
 % What is it?
-"Generated text that is fluent and natural but unfaithful"
+Generated text can be fluent yet false or unsupported.
 
 \begin{itemize}
-\item LLMs are prone to generate untruthful information, often called \uured{hallicinations} that
+\item LLMs can generate \uured{hallucinations} that
 \begin{itemize}
-\item logically contradicts the source content (intrinsic hallucination)
+\item contradict the source content (intrinsic hallucination)
 \item cannot be verified by the available source (extrinsic hallucination)
 \end{itemize}
+\item Unsupported information is not necessarily false.
 \item This can be a major problem.
 \item See Huang et al (2023) for a survey on hallucination %https://arxiv.org/pdf/2311.05232.pdf
 \end{itemize}
@@ -364,8 +391,8 @@ where $I$ are the general instructions and $\theta$ are fixed pre-trained parame
 \begin{frame}{Hallucinations: Causes}
 % What is it?
 \begin{itemize}
-\item LLMs are not trained for factual correctness
-\item LLMs are statistical models
+\item Next-token pretraining optimizes text prediction, not factual verification.
+\item Later tuning can improve factuality, but does not guarantee correctness.
 \item Knowledge changes over time - pretraining takes a lot of time. %The parametric knowledge of LLMs is hard to be updated in a timely manner. Augmenting LLMs with external knowledge sources is a practical approach to tackling the issue. However, how to effectively update knowledge within LLMs remains an open research problem.
 \end{itemize}
 \pause
@@ -399,7 +426,7 @@ where $I$ are the general instructions and $\theta$ are fixed pre-trained parame
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.6\textwidth]{fig/Vaswani_1_transformer}
+\includegraphics[width=0.52\textwidth]{fig/Vaswani_1_transformer}
 \caption{The transformer (Vaswani et al., 2017)}
 \end{figure}
 
@@ -410,9 +437,9 @@ where $I$ are the general instructions and $\theta$ are fixed pre-trained parame
 % TODO: Add images from the Illustrated GPT-2
 
 \begin{itemize}
-\item LLMs are usually based on the transformer \uured{decoder}
-\item "Decoder-only architectures"\pause
-\item Why autoregressive decoders? Why predicting the next word?\pause
+\item The LLMs considered here use \uured{decoder-only} transformers.
+\item Causal self-attention; no encoder--decoder cross-attention.\pause
+\item Why autoregressive decoders? Why predict the next token?\pause
 \item Here, \uured{generative pre-trained transformer} (GPT) 2 is a running example.
 \end{itemize}
 
@@ -515,7 +542,7 @@ where $I$ are the general instructions and $\theta$ are fixed pre-trained parame
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.6\textwidth]{fig/Vaswani_1_transformer}
+\includegraphics[width=0.52\textwidth]{fig/Vaswani_1_transformer}
 \caption{The transformer (Vaswani et al., 2017)}
 \end{figure}
 
@@ -545,30 +572,31 @@ where $I$ are the general instructions and $\theta$ are fixed pre-trained parame
 %\end{frame}
 
 
-\begin{frame}{Decoding (word generation)}
+\begin{frame}{Decoding (token generation)}
 
 \begin{itemize}
-\item LLMs are trained to predict the next word (called decoding), i.e the discrete probability model (pmf)
+\item Autoregressive LLMs learn a next-token probability model (pmf):
 \[
 p_\theta(x_i \mid x_{< i})
 \;=\;
 P_\theta\!\left( X_i = x_i \mid X_{< i} = x_{< i} \right).
 \]
 \pause
-\item Two approaches to generate/decode:
+\item Decoding: choose a token and append it to the context.
 \begin{description}
-\item[greedy] $x_i = \arg_x \max p_\theta(x|\mathbf{x}_{j<i})$
-\item[sampling] $x_i \sim p_\theta(x|\mathbf{x}_{j<i})$
+\item[greedy] $x_i = \arg\max_x p_\theta(x|x_{<i})$
+\item[sampling] $x_i \sim p_\theta(x|x_{<i})$
 \end{description}
+\item During training, predictions at all positions can be computed in parallel using the true preceding tokens. Generation proceeds token by token.
 \end{itemize}
 
 \end{frame}
 
 
-\begin{frame}{Decoding (word generation)}
+\begin{frame}{Decoding (token generation)}
 
 \begin{itemize}
-\item \uured{Temperature sampling}:
+\item \uured{Temperature sampling} ($T>0$):
 \[
 \tilde{p}_\theta(x_i \mid x_{< i})
 =
