@@ -132,14 +132,14 @@ Demo: DALL·E 3: \href{https://openai.com/dall-e-3}{https://openai.com/dall-e-3}
 \frametitle{Diffusion Models and VAEs}
 
 \begin{itemize}
-\item Diffusion models can be viewed as hierarchical VAEs
+\item This Gaussian diffusion model can be viewed as a hierarchical VAE
 \item Key differences:
 \begin{itemize}
     \item Encoder is \uured{fixed} (noise process)
     \pause
     \item Decoder is learned (denoising network)
     \pause
-    \item Many latent variables instead of a few
+    \item Many latent states $z_1,\ldots,z_T$
 \end{itemize}
 \end{itemize}
 
@@ -159,9 +159,9 @@ Demo: DALL·E 3: \href{https://openai.com/dall-e-3}{https://openai.com/dall-e-3}
 \end{figure}
 
 \begin{itemize}
-\item Start with data point $x$
+\item Start with data point $z_0=x$
 \item Add small Gaussian noise repeatedly
-\item After many steps: result is Gaussian noise
+\item After many steps: approximately standard Gaussian noise
 \end{itemize}
 
 
@@ -173,15 +173,15 @@ Demo: DALL·E 3: \href{https://openai.com/dall-e-3}{https://openai.com/dall-e-3}
 \begin{frame}
 \frametitle{Forward Process: Single Step}
 
-For $t = 1, \dots, T$:
+Starting with $z_0=x$, for $t = 1, \dots, T$:
 \[
 z_t = \sqrt{1 - \beta_t} z_{t-1} + \sqrt{\beta_t}\,\varepsilon_t,
 \quad \varepsilon_t \sim \mathcal{N}(0, I)
 \]
 
 \begin{itemize}
-\item $\beta_t$ controls noise level
-\item Noise increases with $t$
+\item $0<\beta_t<1$ controls the per-step noise level
+\item The contribution of the original signal shrinks as $t$ grows
 \item Defines a Markov chain
 \end{itemize}
 
@@ -200,7 +200,7 @@ q(z_t \mid z_{t-1}) = \mathcal{N}\left(
 \right)
 \]
 \item This plays the role of an \textbf{encoder}
-\item Unlike VAEs: encoder is fixed
+\item Unlike a standard VAE: this encoder is fixed
 \end{itemize}
 
 \end{frame}
@@ -230,12 +230,14 @@ z_t = \sqrt{\alpha_t} x + \sqrt{1-\alpha_t}\,\varepsilon,
 \frametitle{End of Forward Process}
 
 \begin{itemize}
-\item As $t \rightarrow T$:
+\item Choose the schedule so that $\alpha_T\approx0$:
 \[
-z_T \sim \mathcal{N}(0, I)
+q(z_T\mid x)=\mathcal N(\sqrt{\alpha_T}x,(1-\alpha_T)I)
+\approx\mathcal N(0,I).
 \]
-\item All information about $x$ is lost
-\item This distribution is easy to sample from
+\item For finite $T$, a small dependence on $x$ generally remains
+\item As $\alpha_T\to0$, this dependence vanishes
+\item The limiting distribution is easy to sample from
 \end{itemize}
 
 \end{frame}
@@ -272,11 +274,11 @@ p(z_{t-1} \mid z_t)
 We model:
 \[
 p(z_{t-1} \mid z_t, w) =
-\mathcal{N}(\mu(z_t, t), \beta_t I)
+\mathcal{N}(\mu(z_t, w, t), \beta_t I)
 \]
 
 \begin{itemize}
-\item Mean predicted by neural network
+\item Mean predicted by a neural network with weights $w$
 \item Variance often fixed
 \item Decoder shared across all steps
 \end{itemize}
@@ -290,11 +292,11 @@ p(z_{t-1} \mid z_t, w) =
 
 \begin{enumerate}
 \item Sample $z_T \sim \mathcal{N}(0, I)$
-\item For $t = T, \dots, 1$:
+\item For $t = T, \dots, 2$:
 \begin{itemize}
-    \item Sample $z_{t-1} \sim p(z_{t-1} \mid z_t)$
+    \item Sample $z_{t-1} \sim p(z_{t-1} \mid z_t,w)$
 \end{itemize}
-\item Final sample corresponds to data point $x$
+\item Return $x=\mu(z_1,w,1)$: no noise is added at the final step
 \end{enumerate}
 
 \end{frame}
@@ -306,7 +308,7 @@ p(z_{t-1} \mid z_t, w) =
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.95\textwidth]{fig/Algo_20_2_generation.png}
-\caption{Algorithm 20.2 from Bishop \& Bishop (2024).}
+\caption{Algorithm 20.2 from Bishop \& Bishop (2024). In the final line, evaluate $g$ at $t=1$.}
 \end{figure}
 
 \end{frame}
@@ -324,7 +326,7 @@ p(z_{t-1} \mid z_t, w) =
 
 \begin{itemize}
 \item Exact likelihood is intractable
-\item Maximize an Evidence Lower Bound (ELBO)
+\item Derived from an Evidence Lower Bound (ELBO); often trained with a reweighted loss
 \item Very similar to VAE training
 \end{itemize}
 
@@ -351,9 +353,14 @@ p(z_{t-1} \mid z_t, w) =
 
 Key idea:
 \begin{itemize}
-\item Instead of predicting $z_{t-1}$
-\item Predict the noise $\varepsilon$ added to $x$: $g(z_t, t)$
+\item $g(z_t,w,t)$ predicts the aggregate noise $\varepsilon$ in the closed-form noising equation, not just the last noise increment
+\item Convert this prediction into the reverse-process mean:
 \end{itemize}
+\[
+\mu(z_t,w,t)=\frac{1}{\sqrt{1-\beta_t}}
+\left[z_t-\frac{\beta_t}{\sqrt{1-\alpha_t}}g(z_t,w,t)\right].
+\]
+{\footnotesize Bishop \& Bishop (2024), Eq. 20.36.}
 
 \end{frame}
 
@@ -362,18 +369,18 @@ Key idea:
 \begin{frame}
 \frametitle{Final Training Loss}
 
-The loss simplifies to:
+A common simplified loss to minimize:
 \[
 \mathbb{E}_{x,t,\varepsilon}
 \left[
-\| \varepsilon - g(z_t, t) \|^2
+\| \varepsilon - g(z_t, w, t) \|^2
 \right]
 \]
 
 \begin{itemize}
-\item Simple squared error loss
-\item Very stable optimization
-\item Central result of diffusion models
+\item $t\sim\mathrm{Uniform}\{1,\ldots,T\}$, $\varepsilon\sim\mathcal N(0,I)$, and $x$ is a training example
+\item Build $z_t$ directly using the closed-form noising equation
+\item Drops time-dependent ELBO weights: this is a reweighted objective
 \end{itemize}
 
 \end{frame}
@@ -396,19 +403,24 @@ The loss simplifies to:
 \begin{frame}
 \frametitle{Diffusion Models vs VAEs}
 
+Basic VAE vs. pixel-space denoising diffusion model (DDPM):
 \begin{center}
 \begin{tabular}{lcc}
 \hline
- & VAE & Diffusion \\
+ & VAE & DDPM \\
 \hline
-Encoder & Learned & Fixed \\
-Latent dim. & Low & High \\
-Decoder & One step & Many steps \\
-Training & ELBO & ELBO \\
-Sampling & Fast & Slow \\
+Encoder & Learned & Fixed noising \\
+Latent dim. & Often low & Image-sized \\
+Decoder & One pass & Many steps \\
+Training & ELBO & Reweighted ELBO \\
+Sampling & Usually fast & Usually slower \\
 \hline
 \end{tabular}
 \end{center}
+\begin{itemize}
+\item This comparison describes the basic models; variants differ
+\item Latent diffusion combines a learned autoencoder with diffusion in its latent space
+\end{itemize}
 
 \end{frame}
 
@@ -466,7 +478,7 @@ p(z_{t-1} \mid z_t, c)
 \item Conditioning information is provided to the neural network
 \item Noise prediction network becomes:
 \[
-g(z_t, t, c)
+g(z_t, w, t, c)
 \]
 \item Intuition:
 \begin{itemize}
@@ -484,20 +496,16 @@ g(z_t, t, c)
 
 
 \begin{frame}
-\frametitle{How Conditioning Is Used}
+\frametitle{Conditioning on a Low-Resolution Image}
 
 \begin{itemize}
-\item Used in systems such as:
-\begin{itemize}
-    \item Text-to-image generation
-    \item Image editing and inpainting
-\end{itemize}
+\item Super-resolution: $c$ is the low-resolution image
 \end{itemize}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.8\textwidth]{fig/Fig_20_8_Bishop2.png}
-\caption{Figure 20.8 from Bishop \& Bishop (2024).}
+\caption{Super-resolution: Bishop \& Bishop (2024), Fig. 20.8.}
 \end{figure}
 
 \end{frame}
@@ -515,21 +523,15 @@ g(z_t, t, c)
 
 \pause
 
-\item \uured{AlphaFold~2} applies a related principle to protein structures:
+\item \uured{AlphaFold~3} predicts biomolecular structures with a diffusion model (\href{https://doi.org/10.1038/s41586-024-07487-w}{Abramson et al., 2024}):
 \begin{itemize}
-    \item Protein geometry is refined step-by-step
-    \item Each step reduces uncertainty and inconsistency
-\end{itemize}
-
-\item Important distinction:
-\begin{itemize}
-    \item AlphaFold~2 is \uured{not} a Denoising Diffusion Probabilistic Model
-    \item But it uses a diffusion-\emph{like} denoising process
+    \item Denoises atomic coordinates, conditioned on molecular information
+    \item Predicts joint structures of proteins, nucleic acids and small molecules
 \end{itemize}
 
 \pause
 
-\item New generative biology models now use \uured{explicit diffusion models}
+\item Other diffusion applications in biology:
 \begin{itemize}
     \item Protein backbone generation (Watson et al, 2023)
     \item Molecular design (Hoogeboom et al, 2022)
