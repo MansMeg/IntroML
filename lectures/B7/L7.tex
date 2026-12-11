@@ -224,10 +224,10 @@ where $P_q\in\mathbb R^{p\times q}$ and $P_q^TP_q=I_q$.
 \begin{frame}{Probabilistic PCA as a decoder}
 
 \begin{itemize}
-\item Problem: Autoencoders (as PCA) are not probabilistic models:
+\item A deterministic autoencoder specifies a reconstruction, but:
 \begin{itemize}
-\item cannot \uured{generate} data.
-\item no notion of \uured{uncertainty}
+\item no distribution for sampling \uured{new latent codes}
+\item no explicit \uured{uncertainty} model
 \end{itemize}
 \pause
 \item We would like something like probabilistic PCA for deep autoencoders
@@ -369,6 +369,20 @@ and
 
 \end{frame}
 
+\begin{frame}{Prior and posterior in a VAE}
+\begin{itemize}
+\item \uured{Prior} $p(z)=N(0,I)$: fixed distribution of latent values before seeing a particular image $x$.
+\pause
+\item \uured{Posterior} $p_\theta(z\mid x)$: latent values after conditioning on that image:
+\[
+p_\theta(z\mid x)\propto p_\theta(x\mid z)\,p(z).
+\]
+\pause
+\item \uured{Encoder} $q_\phi(z\mid x)$: learned approximation to this usually intractable posterior.
+\end{itemize}
+The prior is fixed; the posterior depends on the image.
+\end{frame}
+
 \begin{frame}{The probabilistic encoder}
 
 \begin{figure}[h]
@@ -405,12 +419,12 @@ and
 
 \begin{frame}{Training a VAE}
 \begin{itemize}
-\item \uured{Goal}: estimating $\phi$, $\theta$ (and $z_i$)
+\item \uured{Goal}: learn parameters $\phi$ (encoder) and $\theta$ (decoder)
 \pause
-\item The encoder and decoder are (usually) complicated \\ (no close form solution)
-\item Estimate $\phi$ and $\theta$ %using \uured{gradient ascent}
+\item The encoder and decoder are (usually) complicated \\ (no closed-form solution)
+\item Infer each $z_i$ through $q_\phi(z_i\mid x_i)$
 \pause
-\item Target: \item Maximize $\log p(x)$ (i.e. Explain the data as well as possible)
+\item Target: maximize $\log p_\theta(x)$ (explain the data as well as possible)
 
 %\item \uured{Optimization target}: \\ Maximize the variational lower bound or \uured{evidence lower bound (ELBO)}
 \end{itemize}
@@ -814,9 +828,9 @@ Using one sample $\epsilon^{(1)}\sim\mathcal N(0,I)$, let $z^{(1)}=g(\phi,x,\eps
   \item Often produce blurrier samples
 \end{itemize}
 
-\uured{Diffusion Models}
+\uured{Basic pixel-space diffusion}
 \begin{itemize}
-  \item No explicit low-dimensional latent space
+  \item Latent states have the same dimension as the image
   \item Learn to reverse a noise process
   \item Trained via denoising objectives
   \item Very high-quality samples
@@ -827,8 +841,7 @@ Using one sample $\epsilon^{(1)}\sim\mathcal N(0,I)$, let $z^{(1)}=g(\phi,x,\eps
 %\vspace{0.3cm}
 
 \uured{Takeaway:}
-VAEs prioritize efficient inference and representation learning,
-while diffusion models prioritize sample quality.
+Latent diffusion combines a learned autoencoder with diffusion in its latent space.
 
 \end{frame}
 
@@ -858,14 +871,14 @@ while diffusion models prioritize sample quality.
 \begin{frame}{The Dirichlet Distribution}
 
 \begin{itemize}
-    \item Probability distribution over the simplex with $K$ categories:
+    \item A Dirichlet draw is a \uured{probability vector} over $K$ categories, e.g. document topic proportions $\theta_d=(0.7,0.2,0.1)$.
 \[
 f({\boldsymbol {x} }| {\boldsymbol {\alpha }}) = {\frac {1}{\mathrm {B} ({\boldsymbol {\alpha }})}} \prod _{i=1}^{K}x_{i}^{\alpha _{i}-1}\,, \text{ where }
 {\displaystyle \mathrm {B} ({\boldsymbol {\alpha }})={\frac {\prod _{i=1}^{K}\Gamma (\alpha _{i})}{\Gamma {\bigl (}\sum _{i=1}^{K}\alpha _{i}{\bigr )}}}}\,,
 \]
 and  ${\displaystyle {\boldsymbol {\alpha }}=(\alpha _{1},\ldots ,\alpha _{K})}$
 \pause
-\item The probability distribution has the support on the simplex, that is
+\item A categorical draw chooses one category; a Dirichlet draw gives probabilities with
 \[
     \sum_{i=1}^{K}x_{i}=1{\text{ and }}x_{i}\geq 0{\text{ for all }} i\in [1,K]
 \]
@@ -1089,27 +1102,25 @@ Mr. Sabbeth is charged with trying to conceal \$750,000 from his bank creditors 
 
 \begin{frame}{Gibbs sampler for LDA}
 
-The basic Gibbs sampler:
+The basic Gibbs sampler (symmetric priors):
 \begin{enumerate}
 \item We want to estimate $z, \Phi, \Theta$:
 \pause
 \item Sample topic indicators (latent variable)
 \[
-p(z=k|\Phi,\Theta)\propto\phi_{v,k}\theta_{k,d}
+p(z_{id}=k\mid w_{id}=v,\Phi,\Theta)\propto\theta_{dk}\phi_{kv}
 \]
 \pause
 \item Sample model parameters
 \[
-\theta_{d}|\mathbf{z}\sim Dir(\mathbf{n}^{(d)}+\alpha)
+\theta_d\mid\mathbf z\sim Dir(n_{d1}+\alpha,\ldots,n_{dK}+\alpha)
 \]
 \[
-\phi_{k}|\mathbf{z}\sim Dir(\mathbf{n}^{(v)}+\beta)
+\phi_k\mid\mathbf z,\mathbf w\sim Dir(n_{k1}+\beta,\ldots,n_{kV}+\beta)
 \]
 \end{enumerate}
 
-where $\mathbf{n}^{(d)}$ is the number of tokens by topic in document
-$d$ and $\mathbf{n}^{(v)}$ is the number of tokens by topic for word
-type $v$.
+Here $n_{dk}$ counts tokens assigned to topic $k$ in document $d$, and $n_{kv}$ counts word type $v$ in topic $k$.
 \end{frame}
 
 \begin{frame}{Gibbs sampler for LDA}

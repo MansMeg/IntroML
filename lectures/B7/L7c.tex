@@ -93,8 +93,6 @@
 \item Main drawback: \uured{slow sampling}
 \end{itemize}
 
-Demo: DALL·E 3: \href{https://openai.com/dall-e-3}{https://openai.com/dall-e-3}
-
 \end{frame}
 
 %========================================================
@@ -260,7 +258,8 @@ q(z_T\mid x)=\mathcal N(\sqrt{\alpha_T}x,(1-\alpha_T)I)
 \[
 p(z_{t-1} \mid z_t)
 \]
-\item Exact reverse distribution is intractable
+\item Exact reverse distribution is generally intractable
+\item During training, $x$ is known: $q(z_{t-1}\mid z_t,x)$ is a tractable Gaussian for $t>1$
 \item We learn an approximation using a neural network
 \end{itemize}
 
@@ -302,16 +301,7 @@ p(z_{t-1} \mid z_t, w) =
 \end{frame}
 
 
-\begin{frame}
-\frametitle{Sampling from the Model}
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.95\textwidth]{fig/Algo_20_2_generation.png}
-\caption{Algorithm 20.2 from Bishop \& Bishop (2024). In the final line, evaluate $g$ at $t=1$.}
-\end{figure}
-
-\end{frame}
 
 
 
@@ -365,6 +355,17 @@ Key idea:
 \end{frame}
 
 %--------------------------------------------------------
+
+\begin{frame}
+\frametitle{Sampling from the Model}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{fig/Algo_20_2_generation.png}
+\caption{Algorithm 20.2 from Bishop \& Bishop (2024). In the final line, evaluate $g$ at $t=1$.}
+\end{figure}
+
+\end{frame}
 
 \begin{frame}
 \frametitle{Final Training Loss}
