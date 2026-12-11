@@ -249,6 +249,21 @@ x_i\mid z_i \sim N(\uured{\text{NeuralNetwork}}_\theta(z_i), \sigma^2 I)
 \end{frame}
 
 
+
+\begin{frame}{Prior and posterior in a VAE}
+\begin{itemize}
+\item \uured{Prior} $p(z)=N(0,I)$: fixed distribution of latent values before seeing a particular image $x$.
+\pause
+\item \uured{Posterior} $p_\theta(z\mid x)$: latent values after conditioning on that image:
+\[
+p_\theta(z\mid x)\propto p_\theta(x\mid z)\,p(z).
+\]
+\pause
+\item \uured{Encoder} $q_\phi(z\mid x)$: learned approximation to this usually intractable posterior.
+\end{itemize}
+The prior is fixed; the posterior depends on the image.
+\end{frame}
+
 \subsection{The probabilistic decoder}
 
 \begin{frame}{The Prior over the Latent Space}
@@ -318,19 +333,6 @@ and
 
 \end{frame}
 
-\begin{frame}{Prior and posterior in a VAE}
-\begin{itemize}
-\item \uured{Prior} $p(z)=N(0,I)$: fixed distribution of latent values before seeing a particular image $x$.
-\pause
-\item \uured{Posterior} $p_\theta(z\mid x)$: latent values after conditioning on that image:
-\[
-p_\theta(z\mid x)\propto p_\theta(x\mid z)\,p(z).
-\]
-\pause
-\item \uured{Encoder} $q_\phi(z\mid x)$: learned approximation to this usually intractable posterior.
-\end{itemize}
-The prior is fixed; the posterior depends on the image.
-\end{frame}
 
 \begin{frame}{The probabilistic encoder}
 
