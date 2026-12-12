@@ -56,59 +56,45 @@
 
 \section{Introduction to Reinforcement Learning}
 
-\begin{frame}{Introduction to Reinforcement Learning}
+\begin{frame}{Learning from interaction}
 
+A website has five possible headlines. It shows one to each visitor.
+What feedback does it get?
+\pause
 \begin{itemize}
-\item Another type of machine learning:
-\begin{itemize}
-\item Supervised Learning
-\item Unsupervised Learning
-\item {\color{uured} Reinforcement learning}
+\item \uured{Action}: Choose a headline.
+\item \uured{Reward}: 1 for a click, 0 otherwise. The website sees the response to the headline it showed.
+\item \uured{Policy}: The rule for choosing a headline.
 \end{itemize}
-\pause
-\item Computational approach of {\color{uured} learning from interaction}
-\pause
-\item Closest to human and animal learning: {\color{uured} trial, error, and planning.}
-\pause
-\item The learner is \emph{not} told which actions to take
-\pause
-\item Connections to:
-\begin{itemize}
-\item Game Theory
-\item Control Theory
-\item Multi-agent systems
-\item Swarm intelligence
-\item Information theory
-\item Statistics
-\end{itemize}
-\end{itemize}
+
+This is the bandit example in Assignment 8.
 
 \end{frame}
 
 \begin{frame}{Introduction to Reinforcement Learning}
 
 \begin{itemize}
-\item {\color{uured} Goal}: maximize return over a sequence of actions\pause
+\item {\color{uured} Goal}: maximize expected return over a sequence of actions\pause
 \item Three characteristics:
 \begin{enumerate}
-\item \uured{Closed-loop}: early actions affect later actions\pause
-\item \uured{No instructions}\pause
-\item \uured{Reward signals} over a long period of time
+\item \uured{Interaction}: actions determine what feedback the agent receives\pause
+\item \uured{Feedback}: rewards help the agent learn which actions to take\pause
+\item \uured{Delayed consequences}: an action can affect later rewards
 \end{enumerate}
 \end{itemize}
 
 \end{frame}
 
 
-\begin{frame}{Recent Achievements}
+\begin{frame}{Early milestones in deep RL}
 
 \begin{figure}[h]
 \centering
 \only<1>{\includegraphics[width=0.99\textwidth]{fig/mnih2013rlatari}
-\caption{Mnih et al (2013) "Playing Atari with Deep Reinforcement Learning"
+\caption{Mnih et al. (2013), \emph{Playing Atari with Deep Reinforcement Learning}
 }}
 \only<2>{\includegraphics[width=0.99\textwidth]{fig/leesedol}
-\caption{Lee Sedol vs. Alpha Go in 2016}}
+\caption{Lee Sedol vs. AlphaGo in 2016}}
 %\only<3>{\includegraphics[width=0.5\textwidth]{fig/ChatGPT_logo}
 %\caption{ChatGPT in 2022}}
 \end{figure}
@@ -116,7 +102,7 @@
 \end{frame}
 
 
-\begin{frame}{Recent Achievements, also }
+\begin{frame}{Other applications of RL}
 
 \begin{itemize}
 \item Industry automation: RL is used to reduce the energy cost of datacenter cooling\pause
@@ -132,10 +118,10 @@
 \begin{frame}{The different parts in RL}
 
 \begin{enumerate}
-\item The {\color{uured} Agent}: The learning agent. \pause
+\item The {\color{uured} Agent}: Observes the environment and chooses actions. \pause
 \item The {\color{uured} Environment}: Where the agent performs actions.\pause
 \item {\color{uured} Actions}: Made by the agent and affect the environment.\pause
-\item {\color{uured} Reward}: The evaluation of an action. A scalar value. "Pleasure and pain" of actions.\pause
+\item {\color{uured} Reward}: A scalar signal from the environment after an action.\pause
 \item {\color{uured} Return}: The aggregated reward over a long period.
 \end{enumerate}
 
@@ -143,31 +129,11 @@
 
 
 
-\begin{frame}{The different parts in RL}
-
-\begin{enumerate}
-\item Agents:
-\begin{enumerate}
-\item Have a {\color{uured} goal} (maximize return)
-\item {\color{uured} Sense} aspect of their environment
-\item Choose {\color{uured} actions}
-\item Possibility to {\color{uured} improve performance over time}
-\end{enumerate}
-\pause
-\item Usually an {\color{uured} uncertainty} about the environment
-\item Represent uncertainty of environment: {\color{uured} Probability}
-\end{enumerate}
-
-\end{frame}
-
-
-
-
 \begin{frame}{Sub-elements of agents}
 
 \begin{enumerate}
 \item {\color{uured} Policy}: How the agent chooses actions. Determines behaviour.
-\item {\color{uured} Model}: The agent's model of the environment. Used for {\color{uured} planning}\pause
+\item {\color{uured} Model}: Predicts what happens after an action. Some agents use a model for {\color{uured} planning}.\pause
 \item {\color{uured} Value function}: The long-term value (the expected long-term return following a policy)
 \end{enumerate}
 \pause
@@ -183,88 +149,36 @@
 \uured{Reward vs.\ Return}
 
 \begin{itemize}
-  \item \emph{Reward} $R_{t+1}$:
-  \begin{itemize}
-    \item Immediate, scalar feedback from the environment.
-    \item Measures short-term desirability of an action.
-  \end{itemize}
-
-  \item \emph{Return} $G_t$:
-  \begin{itemize}
-    \item Cumulative (possibly discounted) future reward.
-    \item Objective the agent seeks to maximize.
-  \end{itemize}
+  \item \emph{Reward}: Immediate, scalar feedback from the environment.
+  \item \emph{Return}: Cumulative (possibly discounted) future reward.
 \end{itemize}
-
-\[
-G_t = \sum_{k=0}^{\infty} \gamma^k R_{t+k+1}
-\]
-
-%\vspace{0.4cm}
 
 \uured{Policy vs.\ Value Function}
 
 \begin{itemize}
-  \item \emph{Policy} $\pi(a \mid s)$:
-  \begin{itemize}
-    \item Defines how the agent chooses actions.
-    \item A probability distribution over actions given a state.
-  \end{itemize}
-
-  \item \emph{Value function} $v_\pi(s)$:
-  \begin{itemize}
-    \item Evaluates how good a state is under a policy.
-    \item Expected return starting from state $s$ and following $\pi$.
-  \end{itemize}
+  \item \emph{Policy}: The rule for choosing actions.
+  \item \emph{State value}: The expected return from a state when following a policy.
 \end{itemize}
-
-\[
-v_\pi(s) = \mathbb{E}_\pi \bigl[ G_t \mid S_t = s \bigr]
-\]
-
-\end{frame}
-
-\begin{frame}{Supervised, Unsupervised and Reinforcement Learning}
-
-\begin{enumerate}
-\item Static vs. Dynamic \pause
-\item No Gold Standard \pause
-\item Multiple-Decision Process: Return vs. reward\pause
-\item Need for exploration\pause
-\item Evaluates actions rather than being explicitly instructed which actions to take
-\end{enumerate}
 
 \end{frame}
 
 \begin{frame}{Exploration vs Exploitation}
 
 \begin{itemize}
-\item {\color{uured} Goal}: Maximize the return (the total reward), i.e.\pause
-\item {\color{uured} Exploit} the best actions\pause
-\item {\color{uured} Explore} to know the best actions
+\item {\color{uured} Goal}: Maximize expected return.\pause
+\item {\color{uured} Exploit}: Choose the action that looks best now.\pause
+\item {\color{uured} Explore}: Try actions to learn how good they are.
 \end{itemize}
 
 \end{frame}
-
-\begin{frame}{Evolution vs Learning}
-
-\begin{itemize}
-\item Set a policy without learning: {\color{uured} Evolutionary} Methods
-\item Good when the agent cannot sense the environment\pause
-\item {\color{uured} Example}: Bacteria don't learn, they evolve
-\end{itemize}
-
-\end{frame}
-
 
 \begin{frame}{Setting the goal for the Agent}
 
 \begin{itemize}
 \item Setting the goal: {\color{uured} defining the reward} signal (reward function)
-\item {\color{uured} Example}: If you want the agent to do something quick, give -1 per action.\pause
-\item We should give rewards for correct {\color{uured} behaviour}
-\item Do {\color{uured} not} use reward to guide {\color{uured} how} to reach the goal
-\item \href{https://openai.com/blog/faulty-reward-functions/}{{\color{blue} Be careful what you wish for...}}
+\item {\color{uured} Example}: A reward of $-1$ per step encourages faster completion when the episode ends only at the goal.\pause
+\item If quitting also ends the episode, the same reward can encourage the agent to quit.
+\item \href{https://openai.com/index/faulty-reward-functions/}{{\color{blue} Be careful what you wish for...}}
 \end{itemize}
 
 \end{frame}
@@ -275,9 +189,9 @@ v_\pi(s) = \mathbb{E}_\pi \bigl[ G_t \mid S_t = s \bigr]
 
 \emph{Bandits}
 \begin{itemize}
-  \item \uured{No state}: each action is independent of past actions.
-  \item \uured{No dynamics}: actions do not change the environment.
-  \item Feedback is \uured{myopic}: reward depends only on the chosen action.
+  \item No environment state in the basic bandit.
+  \item Each choice gives immediate feedback on the chosen action.
+  \item Earlier rewards can influence the agent's next choice.
   \item \uured{Objective}: identify and exploit the best action.
 \end{itemize}
 
@@ -287,8 +201,25 @@ v_\pi(s) = \mathbb{E}_\pi \bigl[ G_t \mid S_t = s \bigr]
 \begin{itemize}
   \item Explicit state describing the environment.
   \item Actions influence future states and rewards.
-  \item Feedback is \uured{delayed}: consequences unfold over time.
-  \item \uured{Objective}: plan a sequence of actions to maximize long-term return.
+  \item Even with immediate feedback, consequences can unfold over time.
+  \item \uured{Objective}: choose a policy that maximizes expected return.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Pair discussion: Bandit or MDP?}
+
+\uured{Pairs, 1--2 minutes}
+
+A website shows a headline and sees whether the visitor clicks.
+A robot searches for cans, which may drain its battery.
+
+Which can we model as a basic bandit? What effect does the robot's action have on its next decision?
+
+\pause
+\begin{itemize}
+\item The website fits a basic bandit if showing a headline leaves future decision conditions unchanged.
+\item The robot's action can change its battery state and the choices it has next.
 \end{itemize}
 
 \end{frame}
@@ -296,26 +227,25 @@ v_\pi(s) = \mathbb{E}_\pi \bigl[ G_t \mid S_t = s \bigr]
 
 \section{Bandits}
 \frame{\sectionpage}
-% TODO: Add policy also in the bandit part ie that the choosing of A is a policy, the greedy policy, epsilon policy etc
 
 
 \begin{frame}{The $k$-armed bandit problem}
 
 \begin{itemize}
-\item {\color{uured} Goal}: Maximize the total or average reward after $N$ actions\pause
+\item {\color{uured} Goal}: Maximize expected total (or average) reward over $N$ actions.\pause
 \item {\color{uured} The actions}: Choose between $k$ arms, i.e. $A_t \in \{1,...,k \}$\pause
-\item The reward signal:
+\item After choosing $A_t=a$, observe reward $R_t$. In the stationary case:
 \[
-R_t \sim p(\cdot \mid A_t = a), \qquad \mathbb{E}[R_t \mid A_t = a] = q^\star(a).
+R_t \mid A_t=a \sim p(\cdot \mid a), \qquad \mathbb{E}[R_t \mid A_t = a] = q^\star(a).
 \]
 %where $\mathbb{E}(R_{t}|A_t = a) = q^\star(a)$.\pause
 \pause
-\item $q^\star(a)$ is {\color{uured} unknown}.\pause
-\item Estimated expected reward of action $a$ at time $t$.
+\item The true mean $q^\star(a)$ is {\color{uured} unknown}.\pause
+\item Before step $t$, $Q_t(a)$ is the estimate and $N_t(a)$ counts previous pulls of arm $a$.
 \pause
 \vspace{3mm}
 \item This is a {\color{uured} tabular} method/problem: \\ We can represent the actions in a table.
-\item Tabular methods works in small problems\\ e.g. A/B testing and dynamic web pages.
+\item Example: Keep one estimate and count per headline.
 \end{itemize}
 
 \end{frame}
@@ -326,8 +256,8 @@ R_t \sim p(\cdot \mid A_t = a), \qquad \mathbb{E}[R_t \mid A_t = a] = q^\star(a)
 % TODO: Find an image here.
 \item Two types of actions:
 \begin{enumerate}
-\item Exploitation: Choose the action with highest expected reward (short term)
-\item Exploration: Choose action to improve $Q_t(a)$, but reduces the reward (long term)
+\item Exploitation: Choose an action with the highest estimated mean reward.
+\item Exploration: Try actions to learn their mean rewards. This can trade immediate reward for information.
 \end{enumerate}
 \item The {\color{uured} conflict} between exploration and exploitation
 \end{itemize}
@@ -338,21 +268,19 @@ R_t \sim p(\cdot \mid A_t = a), \qquad \mathbb{E}[R_t \mid A_t = a] = q^\star(a)
 \begin{frame}{$\epsilon$-greedy}
 
 \begin{itemize}
-\item $\epsilon$-greedy: $P(\text{exploration}) = \epsilon$ \pause
+\item $\epsilon$-greedy is a policy with two branches.\pause
 \begin{itemize}
-\item Exploitation:
+\item With probability $1-\epsilon$, choose a greedy action:
 \[
-A_t = \arg \max_a Q_t(a)
+A_t \in \arg \max_a Q_t(a)
 \]
+\item[] Break ties at random.
 \pause
-\item Exploration:
-\[
-A_t \sim U(1,...k)
-\]
+\item With probability $\epsilon$, choose uniformly from all $k$ actions. The random branch can also choose a greedy action.
 \pause
 \end{itemize}
 \item $Q_1(a) = 0$ (or used to encourage initial exploration)\pause
-\item For any fixed $\epsilon > 0$, under stationarity and with sample-average updates,
+\item With fixed $\epsilon > 0$ and independent, identically distributed rewards per arm with finite mean, sample averages converge:
 \[
 Q_t(a) \xrightarrow{\text{a.s.}} q^\star(a) \quad \text{as } t \to \infty.
 \]
@@ -360,23 +288,61 @@ Q_t(a) \xrightarrow{\text{a.s.}} q^\star(a) \quad \text{as } t \to \infty.
 
 \end{frame}
 
-\begin{frame}{$\epsilon$-greedy}
+\begin{frame}{Pair discussion: Early luck}
+
+\uured{Pairs, 1--2 minutes}
+
+One headline gets clicks from its first few visitors. A greedy policy then shows it every time.
+
+What would let the website discover that another headline is better?
+
+\pause
+\uured{Answer}
+
+The website only gets feedback on the headline it shows. Trying other headlines lets it collect evidence about their click rates and may reveal a better choice.
+
+\end{frame}
+
+\begin{frame}{Estimating the value of an arm}
 
 \begin{itemize}
-\item We estimate $q^\star(a)$ using $Q_t(a)$ as
+\item For a tried arm, average the rewards observed before step $t$:
 \[
-%Q_T(a) = \frac{1}{N(a)} \sum^{T-1}_t R_{t,A_t=a}\,,
-Q_T(a) = \frac{1}{N_T(a)} \sum_{t=1}^T R_t \, \mathbf{1}\{A_t = a\}.
+Q_t(a) = \frac{1}{N_t(a)} \sum_{i<t:\,A_i=a} R_i.
 \]
-where $N_T(a)$ is the total number of times action $a$ has been taken at time point $T$.
+For an untried arm, use its initial estimate $Q_1(a)$.
 \pause
 \item When should we explore?
 \begin{itemize}
-\item Large $V(R_t)$\pause
-\item Large $\mathcal{A}$\pause
-\item Non-stationarity
+\item Rewards are noisy.\pause
+\item There are many arms to try.\pause
+\item Mean rewards may change over time.
 \end{itemize}
 \end{itemize}
+
+\end{frame}
+
+\begin{frame}{One bandit update}
+
+Three headlines have the following estimates before step $t$.
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Arm & Previous pulls $N_t(a)$ & Estimate $Q_t(a)$ \\
+\midrule
+A & 3 & $2/3$ \\
+B & 2 & $1/2$ \\
+C & 4 & $1/4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pause
+The greedy branch chooses A. This visitor does not click, so $R_t=0$.
+
+\pause
+Only A changes: $N_{t+1}(\mathrm{A})=4$ and $Q_{t+1}(\mathrm{A})=(2+0)/4=1/2$.
 
 \end{frame}
 
@@ -385,7 +351,7 @@ where $N_T(a)$ is the total number of times action $a$ has been taken at time po
 \begin{figure}[h]
 \centering
 \includegraphics[width=1\textwidth]{fig/sutton_bandit.png}
-\caption{The $\epsilon$-greedy algorithm}
+\caption{Sample-average updates with $\epsilon$-greedy action selection (Sutton and Barto, 2020, Sec. 2.4)}
 \end{figure}
 
 \end{frame}
@@ -395,7 +361,7 @@ where $N_T(a)$ is the total number of times action $a$ has been taken at time po
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.9\textwidth]{fig/sutton_fig_2_1.png}
-\caption{The $10$-armed bandit environment (Sutton and Barto, 2017, Fig. 2.1)}
+\caption{Reward distributions for one $10$-armed bandit (Sutton and Barto, 2020, Fig. 2.1)}
 \end{figure}
 
 \end{frame}
@@ -406,7 +372,7 @@ where $N_T(a)$ is the total number of times action $a$ has been taken at time po
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.7\textwidth]{fig/sutton_fig_2_2.png}
-\caption{The $\epsilon$-greedy algorithm result in the 10-armed bandit (Sutton and Barto, 2017, Fig. 2.2)}
+\caption{Across runs at each step: average reward (top) and percentage choosing the optimal arm (bottom). Sutton and Barto (2020), Fig. 2.2.}
 \end{figure}
 
 \end{frame}
@@ -417,7 +383,7 @@ where $N_T(a)$ is the total number of times action $a$ has been taken at time po
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.9\textwidth]{fig/sutton_fig_2_3.png}
-\caption{The $\epsilon$-greedy algorithm and optimistic initialization (Sutton and Barto, 2017, Fig. 2.3)}
+\caption{Both curves use $\alpha=0.1$. The initial estimates and action-selection policies differ. Sutton and Barto (2020), Fig. 2.3.}
 \end{figure}
 
 \end{frame}
@@ -426,360 +392,311 @@ where $N_T(a)$ is the total number of times action $a$ has been taken at time po
 
 \begin{frame}{Efficient computation and non-stationarity}
 
-\begin{itemize}
-\item Compute $Q_t(a)$ on the fly:
+After observing $R_t$, update only the selected arm $a=A_t$:
 \[
-Q_T(a) = Q_{T-1} + {\color{uured} \frac{1}{N_t(a)}} (R_{t,A_t=a} - Q_{T-1}(a))
+Q_{t+1}(a) = Q_t(a) + {\color{uured}\alpha_t(a)}\bigl(R_t-Q_t(a)\bigr).
 \]
 
 \pause
-\item Handling non-stationarity:
-\[
-Q_T(a) = Q_{T-1} + {\color{uured} \alpha(t)} (R_{t, A_t=a} - Q_{T-1}(a))
-\]
+\begin{itemize}
+\item \uured{Sample average}: $\alpha_t(a)=1/(N_t(a)+1)$, where the $+1$ counts the new pull.
+\pause
+\item \uured{Changing rewards}: A constant step size $0<\alpha\leq 1$ gives more weight to recent rewards.
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Efficient computation and non-stationarity}
+\begin{frame}{What does the step size do?}
 
 \[
-Q_{t+1}(a) = Q_t(a) + {\color{uured} \alpha_t} \bigl(R_{t+1} - Q_t(a)\bigr).
+Q_{t+1}(a) = Q_t(a) + {\color{uured}\alpha_t(a)}\bigl(R_t-Q_t(a)\bigr),
+\qquad a=A_t.
 \]
 
-%\[
-%Q_T(a) = Q_{T-1} + {\color{uured} \alpha(t)} (R_{t, A_t=a} - Q_{T-1}(a))
-%\]
 \begin{itemize}
-\item Examples:
-\begin{itemize}
-\item $\alpha(t) = 1$: $Q_T(a) = R_{t,A_t=a}$\pause
-\item $\alpha(t) = 0$: $Q_T(a) = Q_{1}(a)$\pause
-\item $\alpha(t) = \frac{1}{N_t(a)}$: Average reward\pause
+\item $\alpha_t(a)=1$ replaces the estimate with the latest reward.\pause
+\item $\alpha_t(a)=0$ leaves the current estimate as it is.\pause
+\item $\alpha_t(a)=1/(N_t(a)+1)$ gives the sample average.
 \end{itemize}
-%\item $Q_T(a) \rightarrow q^\star(a)$, if:\pause
-%\begin{enumerate}
-%\item $\sum^\infty_t \alpha_t = \infty$
-%\item $\sum^\infty_t \alpha^2_t < \infty$
-%\end{enumerate}
-%\item Where have we seen these criteria before?
-\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Pair discussion: When click rates change}
+
+\uured{Pairs, 1--2 minutes}
+
+A headline that worked all term suddenly stops getting clicks.
+
+Why might an average of all past results adapt slowly? What is the downside of giving recent feedback more weight?
+
+\pause
+\uured{Answer}
+
+Many old clicks can hide a real drop in the click rate. Giving more weight to recent feedback helps the estimate adapt faster, but also makes it more sensitive to chance fluctuations.
 
 \end{frame}
 
 \begin{frame}{Stochastic Approximation Conditions}
-
-%\textbf{Learning rate (step-size) sequence}
-
-%Let $\{\alpha_t\}_{t \ge 1}$ be the learning rates used in value updates, for example
-\[
-Q_{t+1}(a) = Q_t(a) + \alpha_t \bigl(R_{t+1} - Q_t(a)\bigr).
-\]
-
-%\vspace{0.4cm}
 
 \uured{Robbins--Monro conditions}
 
-For convergence of stochastic approximation algorithms, the learning rates must satisfy
+For a stationary bandit with independent, bounded rewards and infinitely many pulls per arm, these are sufficient step-size conditions for convergence. Let $\alpha_n$ be the step size at the $n$th pull of one arm.
 \[
-\sum_{t=1}^{\infty} \alpha_t = \infty,
+\sum_{n=1}^{\infty} \alpha_n = \infty,
 \qquad
-\sum_{t=1}^{\infty} \alpha_t^2 < \infty.
+\sum_{n=1}^{\infty} \alpha_n^2 < \infty.
 \]
 
-%\vspace{0.4cm}
-
-\uured{Interpretation}
+\pause
 \begin{itemize}
-  \item $\sum_{t} \alpha_t = \infty$: ensures continued learning and prevents premature convergence.
-  \item $\sum_{t} \alpha_t^2 < \infty$: controls the variance of the stochastic noise and prevents divergence.
-\end{itemize}
-
-%\vspace{0.3cm}
-
-
-
-
-\end{frame}
-
-
-\begin{frame}{Stochastic Approximation Conditions}
-
-%\textbf{Learning rate (step-size) sequence}
-
-%Let $\{\alpha_t\}_{t \ge 1}$ be the learning rates used in value updates, for example
-\[
-Q_{t+1}(a) = Q_t(a) + \alpha_t \bigl(R_{t+1} - Q_t(a)\bigr).
-\]
-
-\[
-\sum_{t=1}^{\infty} \alpha_t = \infty,
-\qquad
-\sum_{t=1}^{\infty} \alpha_t^2 < \infty.
-\]
-
-%\vspace{0.3cm}
-
-\begin{itemize}
-  \item These are \emph{not heuristics}, but results from \uured{stochastic approximation theory}
-  (Robbins \& Monro, 1951).
-  \item They guarantee convergence of value estimates under stationarity, sufficient exploration,
-  and bounded rewards.
-  \item Many RL algorithms (e.g.\ bandits, TD learning, Q-learning) rely on these conditions.
-\end{itemize}
-
-%\vspace{0.3cm}
-
-\uured{Examples}
-\begin{itemize}
-  \item Sample-average updates: $\alpha_t = \frac{1}{t}$ \quad \\(satisfies both conditions).
-  \item Constant step-size: $\alpha_t = \alpha$ \quad \\(violates $\sum_t \alpha_t^2 < \infty$; useful in non-stationary settings).
+\item The steps have enough total weight to overcome the initial estimate and shrink to limit the effect of noise.
+\item The sample average uses $\alpha_n=1/n$ and satisfies both conditions.
+\item With constant $\alpha>0$, the second sum diverges. Estimates keep responding to noisy or changing rewards.
 \end{itemize}
 
 \end{frame}
-
-
-
-
 
 \begin{frame}{The Upper-Confidence-Bound method}
 
 \begin{itemize}
-\item Explore based on our uncertainty of $Q_t(a)$\pause
-\item The Upper-Confidence-Bound (UCB) method
+\item Choose an untried arm whenever any $N_t(a)=0$.\pause
+\item Once all arms have been tried, choose an arm with the highest UCB score:
 \[
-A_t = \arg \max_a \left( Q_{t}(a) + c \sqrt{\frac{{\color{uured} \log t}}{N_t(a)}}  \right)
+A_t \in \arg \max_a \left( Q_t(a) + c \sqrt{\frac{\log t}{N_t(a)}} \right),
 \]
-where $c > 0$ is a hyperparameter controlling exploration.\pause
-
-An analogy:
-\[
-A_t = \arg \max_a \left( Q_{t} + c \sqrt{\frac{{\color{uured}\hat{\sigma}^2(a)}}{N_t(a)}} \right)
-\]
+where $c>0$ controls exploration.\pause
+\item At a given step, arms tried less often get a larger exploration bonus.
 \end{itemize}
 
 \end{frame}
 
-
-\begin{frame}{The UCB algorithm}
+\begin{frame}{UCB vs.\ $\epsilon$-greedy on the 10-arm testbed}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.9\textwidth]{fig/sutton_fig_2_4.png}
-\caption{The UCB algorithm}
+\caption{Average reward at each step across runs (Sutton and Barto, 2020, Fig. 2.4).}
 \end{figure}
 
 \end{frame}
 
 % TODO: Add gradient bandits
 
-
 \begin{frame}{The Bayesian Bandit: Thompson sampling}
 
-\begin{itemize}
-\item A Bayesian Bandit
 \begin{enumerate}
-\item Setup a likelihood for $R$, $p(R|a,\theta)$
-\item Setup a prior for $\theta$, $p(\theta)$
-\item Compute posterior for $\theta$, $p(\theta|D, a)$
-\item Choose action $A_t$ by
+\item Specify a reward model $p(R\mid a,\theta)$ and a prior $p(\theta)$.
+\item Compute $p(\theta\mid D)$ from the observed action--reward pairs $D$.
+\item Draw one set of parameters, then choose a best arm for that draw:
 \[
-\theta \sim p(\theta \mid D), \qquad
-A_t = \arg\max_{a} \mathbb{E}[R \mid a, \theta]\,,
+\widetilde{\theta} \sim p(\theta \mid D), \qquad
+A_t \in \arg\max_{a} \mathbb{E}[R \mid a,\widetilde{\theta}].
 \]
-where $D = \{(A_1, R_1), \ldots, (A_{t-1}, R_{t-1})\}$.
-\item Collect reward $R_t$.
+\item Observe $R_t$, add $(A_t,R_t)$ to $D$, and repeat from step 2.
 \end{enumerate}
-\item Repeat step 3-5. Step 4 can be approximated using Monte Carlo.
-\end{itemize}
+
+Approximate posterior sampling can be used if exact draws are difficult.
 
 \end{frame}
-
-
 
 
 \section{Markov Decision Processes}
 \frame{\sectionpage}
 
-
-\begin{frame}{The Markov Decision process}
+\begin{frame}{The Markov Decision Process}
 
 \begin{itemize}
-\item Bandits don't have a \emph{state}.\pause
-\item An action might {\color{uured}change} the environment.
-\item An action might be different in different {\color{uured}states}\pause
-\item {\color{uured}Example}: In chess, we want to make a move based on the current position of all pieces\pause
-\item To capture this we use a {\color{uured}Markov Decision process}
-\item One of the most important concepts in reinforcement learning
+\item In a basic bandit, the environment has no state.\pause
+\item In an MDP, an action can {\color{uured}change} the state.
+\item Available actions can depend on the {\color{uured}state}.\pause
+\item {\color{uured}Example}: The recycling robot in Assignment 8 chooses what to do based on its battery level.
 \end{itemize}
 
 \end{frame}
 
-
-
-
-
-\begin{frame}{The Markov Decision process}
+\begin{frame}{The agent--environment loop}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.9\textwidth]{fig/sutton_fig_3_1.png}
-\caption{The (finite) Markov Decision Process (Sutton and Barto, 2017, Fig 3.1)}
+\caption{Agent--environment interaction (Sutton and Barto, 2020, Fig. 3.1).}
 \end{figure}
 
 \begin{itemize}
-\item States $S_t \in \mathcal{S}$: Basis for action
-\item Actions $A_t \in \mathcal{A}$
-\item Rewards $R_t \in \mathbb{R}$
+\item The agent observes state $S_t \in \mathcal{S}$.
+\item It chooses action $A_t \in \mathcal{A}(S_t)$.
+\item The environment produces next state $S_{t+1}$ and reward $R_{t+1}$.
 \end{itemize}
 
 \end{frame}
 
-
-\begin{frame}{The Markov Decision process}
+\begin{frame}{The recycling robot in Assignment 8}
 
 \begin{itemize}
-\item Boundary between Agent and Environment:
-\begin{itemize}
-\item The {\color{uured}total control} of the action\pause
-\item Reward is {\color{uured}external} to agent: Pain and pleasure
-\item The agent {\color{uured} should not be able to change the reward function}
+\item \uured{State}: High or low battery.
+\item \uured{Actions}: Search or wait. The robot can also recharge when the battery is low.
 \end{itemize}
+
 \pause
-\item The policy ($\pi(A_t|S_t=s)$):
-\begin{itemize}
-\item We make an action given the current state $S_t$
-\end{itemize}
-\item {\color{uured}The goal}: (Again) maximize return $G_t = R_{t+1} + ... + R_{T}$
-\end{itemize}
+For $S_t=\text{low}$ and $A_t=\text{search}$:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Next state $S_{t+1}$ & Reward $R_{t+1}$ & Probability \\
+\midrule
+Low & $+1$ & $0.8$ \\
+High (after rescue) & $-3$ & $0.2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pause
+One policy searches when the battery is high and recharges when it is low.
 
 \end{frame}
 
+\begin{frame}{Policy and goal in an MDP}
 
+\begin{itemize}
+\item The policy $\pi(a\mid s)$ gives the probability of choosing action $a$ in state $s$.\pause
+\item \uured{The goal}: Find a policy that maximizes expected return.
+\end{itemize}
+
+\end{frame}
 
 \begin{frame}{Return and discount}
 
 \begin{itemize}
 \item Two types of interactions
 \begin{itemize}
-\item {\color{uured}Episodic}: $T <\infty$, has terminal state
-\item {\color{uured}Continuing}: $T =\infty$
+\item {\color{uured}Episodic}: The episode ends at a terminal state at time $T$.
+\item {\color{uured}Continuing}: The interaction can continue indefinitely.
 \end{itemize}
-%\pause
 \item Discounting:
 \[
-G_t = R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + ... = \sum^\infty_{k=0} \gamma^k R_{t+k+1}
+G_t = R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \cdots
+    = \sum_{k=0}^{\infty} \gamma^k R_{t+k+1}
 \]
 \pause
-\item Discount rate $\gamma$:
+\item Discount factor $0\leq\gamma\leq 1$:
 \begin{itemize}
-\item $0 \leq \gamma \leq 1$\pause
-\item $\gamma = 1$: {\color{uured}No discount}
-\item $\gamma = 0$: {\color{uured}Full discount}: Only next reward counts
-\item $\gamma < 1$ and $R_t$ is bounded: $G_t<\infty$
+\item $\gamma=1$: {\color{uured}No discount}. An option for finite episodes.
+\item $\gamma=0$: Only the next reward counts.
+\item In a continuing task, $\gamma<1$ and bounded rewards give a finite return.
 \end{itemize}
 \pause
-\item For episodic problem we assume $R_{T+i} = 0$ for all $i \in \mathbb{N}^+$
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{The Markov Decision Process}
-
-\begin{itemize}
-\item The Markov Decision process (MDP):
-\[
-P(S_{t+1} = s', R_{t+1} = r| S_t = s, A_t = a)\,\,(1)
-\]
-\item An MDP is fully specified by the tuple $(\mathcal{S}, \mathcal{A}, P, R, \gamma)$.
-\pause
-\item Markov property:
-\begin{align*}
-       P(S_{t+1} = s', R_{t+1} = r| S_1 = s, A_1 = a , ..., S_t = s, A_t = a) &  = \\
-       P(S_{t+1} = s', R_{t+1} = r| S_t = s, A_t = a) &
-\end{align*}
-\item The MDP is a good {\color{uured} approximation or model}:\\
-      All models are wrong, but some are useful.
+\item In an episode, rewards after the terminal time $T$ are zero.
 \end{itemize}
 
 \end{frame}
 
-
-
-\begin{frame}{The Markov Decision Process Marginals}
+\begin{frame}{The Markov property}
 
 \begin{itemize}
-\item The Markov Decision process (MDP):
+\item The joint law of the next state and reward:
 \[
-P(S_{t+1} = s', R_{t+1} = r| S_t = s, A_t = a)\,\,(1)
+p(s',r\mid s,a)=P(S_{t+1}=s', R_{t+1}=r\mid S_t=s, A_t=a)
 \]
-\item From Eq. (1) we can get marginals of interest:
-\begin{itemize}
-\item State-action rewards:
+\item In the robot example, $p(\text{high},-3\mid\text{low},\text{search})=0.2$.
+\pause
+\item \uured{Markov property}: Given $S_t$ and $A_t$, earlier states, actions, and rewards add no information about $S_{t+1}$ and $R_{t+1}$.
+\item If $H_t$ is the history through $S_t$, then
 \[
-r(s,a) = \mathbb{E}(R_{t+1}|S_t=s, A_t=a)
-\]\pause
+P(S_{t+1}=s', R_{t+1}=r\mid H_t,A_t)=p(s',r\mid S_t,A_t).
+\]
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Expected rewards and state transitions}
+
+From the joint law $p(s',r\mid s,a)$ we get:
+\begin{itemize}
+\item Expected immediate reward:
+\[
+r(s,a) = \mathbb{E}[R_{t+1}\mid S_t=s, A_t=a].
+\]
+\pause
 \item State-transition probability:
 \[
-p(s'|s,a) = P(S_{t+1}=s'|S_t=s, A_t=a)
+p(s'\mid s,a) = \sum_r p(s',r\mid s,a).
 \]
 \end{itemize}
-\end{itemize}
 
 \end{frame}
-
-
-
-\begin{frame}{The Value function}
-
-\begin{itemize}
-\item The value function $v_{\pi}(s)$: \\the long-term value of $s$ given a policy $\pi(a|s)$, i.e.
-\[
-v_{\pi}(s) = \mathbb{E}_\pi(G_t|S_t = s) = \mathbb{E}_\pi\left(\sum^\infty_{k=0} \gamma^k R_{t+k+1} | S_t=s \right)
-\]
-\pause
-\item Informally: How "good" is a state for the agent with the policy $\pi$.
-
-\end{itemize}
-
-\end{frame}
-
-
-\begin{frame}{The Value function}
-
-\begin{itemize}
-\item Estimating $v_{\pi}(s)$ is one of the most important problem in RL\pause
-\item Value functions are {\color{uured}recursive}:
-\begin{align*}
-       v_{\pi}(s) & = \mathbb{E}_\pi(G_t|S_t = s)      \\
-                  & = \sum_a \pi(a|s) \sum_{s',r} p(s', r|s,a) (r + \gamma v_{\pi}(s'))
-\end{align*}
-\item This is the {\color{uured}Bellman equation} for $v_\pi(s)$: \\The relationship between the values of the state and its successor states.\pause
-\item Bellman equation is the basis for computing $v_\pi(s)$ (not part of this course)
-
-\end{itemize}
-
-\end{frame}
-
-
 
 \begin{frame}{The value function}
+
+\begin{itemize}
+\item The state value $v_\pi(s)$ is the expected return from state $s$ when following policy $\pi$.
+\[
+v_\pi(s) = \mathbb{E}_\pi[G_t\mid S_t=s].
+\]
+\pause
+\item Informally: How good is the state for an agent following this policy?
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{The Bellman equation for a policy}
+
+\begin{itemize}
+\item Separate the next reward from the rest of the return:
+\[
+G_t=R_{t+1}+\gamma G_{t+1}.
+\]
+\pause
+\item Take the expectation under policy $\pi$:
+\begin{align*}
+v_\pi(s) &= \mathbb{E}_\pi[R_{t+1}+\gamma v_\pi(S_{t+1})\mid S_t=s]\\
+         &= \sum_a \pi(a\mid s) \sum_{s',r} p(s',r\mid s,a) (r+\gamma v_\pi(s')).
+\end{align*}
+\pause
+\item The policy weights the actions and the environment weights their outcomes.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Pair discussion: Why recharge?}
+
+\uured{Pairs, 1--2 minutes}
+
+The recycling robot's battery is low. Searching can earn an immediate reward, while recharging earns zero.
+
+Why might recharging still be better? How does discounting affect that comparison?
+
+\pause
+\uured{Answer}
+
+Recharging restores a high battery, so the robot can search later with less risk of needing rescue. A smaller discount factor gives those later benefits less weight.
+
+\end{frame}
+
+\begin{frame}{Gridworld under a random policy}
+
+\small
+All four moves are equally likely. Ordinary moves earn 0. Hitting a wall earns $-1$ and leaves the agent in place.
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.9\textwidth]{fig/sutton_fig_3_5.png}
-\caption{The gridworld equiprobable policy value function}
+\caption{$v_\pi$ with $\gamma=0.9$ (Sutton and Barto, 2020, Fig. 3.2).}
 \end{figure}
 
+At A, every move earns $+10$ and takes the agent to A$'$. The value of A also includes the discounted value of A$'$.
+
 \end{frame}
 
 \begin{frame}{The Optimal Policy}
 
 \begin{itemize}
-\item A policy $\pi$ is {\color{uured}better} than $\pi'$ if $v_\pi(s) \geq v_{\pi'}(s)$ for all $s \in \mathcal{S}$.\pause
-\item A policy that is better or equal to all other policies is the {\color{uured}optimal policy} $\pi_\star$.\pause
-\item The optimal value function: $v_{\pi_\star}(s) = v_\star(s)$\pause
-\item The optimal policy $\pi_\star$ is greedy wrt $v_{\pi_\star}(s)$: \\The best long term strategy
+\item A policy $\pi$ is at least as good as $\pi'$ if $v_\pi(s)\geq v_{\pi'}(s)$ for all $s\in\mathcal{S}$.\pause
+\item An {\color{uured}optimal policy} $\pi_\star$ is at least as good as every other policy. Its value is $v_\star(s)=v_{\pi_\star}(s)$.\pause
+\item Given $v_\star$, choose an action that maximizes
+\[
+\mathbb{E}[R_{t+1}+\gamma v_\star(S_{t+1})\mid S_t=s,A_t=a].
+\]
+This averages over the possible outcomes of the action. Tied maximizing actions are all optimal.
 \end{itemize}
 
 \end{frame}
@@ -787,22 +704,30 @@ v_{\pi}(s) = \mathbb{E}_\pi(G_t|S_t = s) = \mathbb{E}_\pi\left(\sum^\infty_{k=0}
 \begin{frame}{The Optimal Policy}
 
 \begin{itemize}
-\item Computing optimal value function might be {\color{uured}impossible}:\\ we need to estimate/re-estimate/approximate it
-\item {\color{uured}Example}: Chess, we cannot compute the optimal long-term moves, we need to approximate/estimate (based on computational budget)\pause
-\item We might also estimate $v_\star(s)$ better for commonly encountered states
+\item Computing the optimal value function exactly can be too expensive.
+\item {\color{uured}Example}: In chess, we estimate which moves have the best long-term prospects within a computational budget.\pause
+\item We might estimate $v_\star(s)$ more accurately for commonly encountered states.
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{The value function}
+\begin{frame}{Gridworld under an optimal policy}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.9\textwidth]{fig/sutton_fig_3_8.png}
-\caption{The gridworld optimal value function and policy}
+\caption{Optimal values and actions (Sutton and Barto, 2020, Fig. 3.5).}
 \end{figure}
 
 \end{frame}
 
+\appendix
+\section*{Backup}
+
+\begin{frame}{Evolutionary methods}
+
+Evolutionary methods can search over candidate policies by comparing their performance across complete runs.
+
+\end{frame}
 
 \end{document}
