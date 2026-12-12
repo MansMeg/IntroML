@@ -275,7 +275,7 @@ Early behaviour reflects initial estimates and exploration: trying actions may r
 
 \section{Markov Decision Processes}
 
-In a Markov Decision Process (MDP), the agent chooses an action $A_t$ based on the current state $S_t$. The environment then produces the next state $S_{t+1}$ and reward $R_{t+1}$. We use the recycling robot MDP \citep[Example 3.7 in ][]{sutton2020reinforcement}.
+In a Markov Decision Process (MDP), the agent chooses an action $A_t$ based on the current state $S_t$. The environment then produces the next state $S_{t+1}$ and reward $R_{t+1}$. We use the recycling robot MDP \citep[Example 3.3 in ][]{sutton2020reinforcement}.
 
 We write $p_{\mathrm{high}}$ for the probability of remaining high after searching from high energy, and $p_{\mathrm{low}}$ for the probability of remaining low after searching from low energy. These correspond to the transition probabilities called $\alpha$ and $\beta$ in the textbook.
 
