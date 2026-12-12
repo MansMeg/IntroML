@@ -331,6 +331,37 @@ The preceding prompt uses labels \texttt{dax} and \texttt{wug}. You replace them
 \end{frame}
 
 
+\begin{frame}{Reasoning Models}
+
+\begin{itemize}
+\item \uured{CoT prompting}: request or demonstrate intermediate steps. This changes the context while the weights stay fixed.
+\pause
+\item \uured{Reasoning models}: post-training encourages useful reasoning steps, e.g. through worked solutions or rewards for correct answers. Training updates the weights.
+\pause
+\item These models still generate tokens autoregressively, including intermediate reasoning before the final answer.
+\end{itemize}
+
+{\footnotesize DeepSeek-AI et al. (2025), \href{https://arxiv.org/abs/2501.12948}{DeepSeek-R1}.}
+
+\end{frame}
+
+\begin{frame}{Computation at Inference Time}
+
+\begin{itemize}
+\item Give the same model more computation per question. Its weights stay fixed during inference.
+\pause
+\item Examples: generate longer intermediate reasoning, or try several candidate solutions and check them.
+\pause
+\item Extra computation can improve task performance, but increases response time and computational cost. It does not guarantee correctness.
+\pause
+\item A generated explanation need not faithfully describe everything that influenced the answer.
+\end{itemize}
+
+{\footnotesize Yang et al. (2025), \href{https://arxiv.org/abs/2505.09388}{Qwen3};
+Anthropic (2025), \href{https://www.anthropic.com/research/reasoning-models-dont-say-think}{CoT faithfulness}.}
+
+\end{frame}
+
 \subsection{Hallucinations}
 
 \begin{frame}{Hallucinations: What is it?}
@@ -780,16 +811,19 @@ Probability & $0.6$ & $0.3$ & $0.1$
 
 
 
-\section{Fine-tuning and Alignment}
+\section{Post-training}
 \frame{\sectionpage}
 
-\begin{frame}{Instruction tuning/following}
+\begin{frame}{Post-training: Goals}
 
-% instruction tuning (discussed in Section 5.1)
 \begin{itemize}
-\item We have a very large, pre-trained model
-\item We want it \uured{perform tasks} (e.g. ICL): \uured{instruction tuning}
-\item We want it \uured{to be safe}: \uured{alignment}
+\item Start from a pretrained model and further update its weights.
+\pause
+\item \uured{Instruction tuning}: learn to follow instructions from demonstrations.
+\pause
+\item \uured{Alignment}: encourage helpful, honest and safe behaviour.
+\pause
+\item Post-training can also improve task capabilities, e.g. solving mathematical and coding problems.
 \end{itemize}
 \end{frame}
 
@@ -1002,6 +1036,24 @@ Here $I$ is the instruction, $x$ the input, and $y$ the target response.
 \includegraphics[width=0.8\textwidth]{fig/zhao_2023_fig10}
 \caption{RLHF (Zhao, 2023, Figure 10)}
 \end{figure}
+
+\end{frame}
+
+\begin{frame}{Post-training: Methods and Signals}
+
+\begin{itemize}
+\item \uured{RLHF}: learn a reward model from human response preferences, then update the LLM using reinforcement learning.
+\pause
+\item \uured{Direct Preference Optimization (DPO)}: train directly on preferred/rejected response pairs, without a separate reward model or RL loop.
+\pause
+\item \uured{RL with verifiable rewards (RLVR)}: update the LLM using rewards from automatic checks, e.g. a correct mathematical answer or code passing tests.
+\end{itemize}
+\pause
+The training signal can express a preference or check a result.
+These methods can be combined during post-training.
+
+% {\footnotesize Rafailov et al. (2023), \href{https://arxiv.org/abs/2305.18290}{DPO};
+% DeepSeek-AI et al. (2025), \href{https://arxiv.org/abs/2501.12948}{DeepSeek-R1}.}
 
 \end{frame}
 
