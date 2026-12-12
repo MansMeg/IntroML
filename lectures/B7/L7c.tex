@@ -342,6 +342,44 @@ whole trajectory $z_{1:T}=(z_1,\ldots,z_T)$:
 %--------------------------------------------------------
 
 \begin{frame}
+\frametitle{Why Is the Conditional Known?}
+\small
+\setlength{\parskip}{1mm}
+
+During training, we know $x$ and the forward noising process.
+For $t>1$, this gives two known Gaussians:
+\[
+\begin{aligned}
+q(z_{t-1}\mid x)
+&=\mathcal N\!\left(\sqrt{\alpha_{t-1}}x,(1-\alpha_{t-1})I\right),\\
+q(z_t\mid z_{t-1})
+&=\mathcal N\!\left(\sqrt{1-\beta_t}\,z_{t-1},\beta_t I\right).
+\end{aligned}
+\]
+\pause
+
+Bayes' rule and the Markov property give
+\[
+q(z_{t-1}\mid z_t,x)
+\propto q(z_t\mid z_{t-1})\,q(z_{t-1}\mid x).
+\]
+Both factors are Gaussian functions of $z_{t-1}$, so their product
+defines a Gaussian with analytically known mean and variance.
+\pause
+
+\begin{itemize}
+\item We know the \uured{distribution} of the previous state, rather than its exact value.
+\pause
+\item During generation, $x$ is unavailable. We use the learned reverse model $p(z_{t-1}\mid z_t,w)$.
+\end{itemize}
+
+{\footnotesize Bishop \& Bishop (2024), Eqs. 20.13--20.17.}
+
+\end{frame}
+
+%--------------------------------------------------------
+
+\begin{frame}
 \frametitle{From the ELBO to Squared Error}
 \small
 \setlength{\parskip}{1mm}
@@ -350,8 +388,9 @@ ELBO terms depending on $w$: reconstruction ($t=1$) and
 KL terms matching reverse distributions ($t>1$).
 \pause
 
-During training, $x$ is known, so $q(z_{t-1}\mid z_t,x)$ is a
-known Gaussian with mean $m_t=m_t(x,z_t)$:
+During training, we know $x$ and the forward Gaussian noising process.
+We can therefore calculate $q(z_{t-1}\mid z_t,x)$ analytically,
+including its mean $m_t=m_t(x,z_t)$:
 \[
 \begin{aligned}
 &D_{\mathrm{KL}}\!\left(q(z_{t-1}\mid z_t,x)\,\|\,p(z_{t-1}\mid z_t,w)\right)\\
