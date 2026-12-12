@@ -73,6 +73,24 @@
 
 \end{frame}
 
+\begin{frame}{From a Model to an Assistant}
+
+\begin{enumerate}
+\item \uured{Pretrained model}: learns to predict the next token from a large collection of text.
+\pause
+\item \uured{Post-trained assistant}: further training updates the weights to follow instructions and produce preferred responses.
+\pause
+\item \uured{Assistant system}: an application combines the model with capabilities such as retrieval, tools and stored memory.
+\end{enumerate}
+\pause
+
+\begin{itemize}
+\item \uured{Training} changes the model weights.
+\item During \uured{use}, the application supplies context and executes tool calls. The model weights usually stay fixed.
+\end{itemize}
+
+\end{frame}
+
 \begin{frame}{Decoder-only LLMs compared with BERT}
 
 \begin{itemize}
