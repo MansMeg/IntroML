@@ -610,30 +610,57 @@ p_\theta(x' \mid x_{< i})^{\tfrac{1}{T}}
 \[
 x_i \sim \tilde{p}_\theta(x_i|\mathbf{x}_{j<i})
 \]
-As $t\rightarrow 0$: greedy, and $t = 1$: ordinary sampling
+As $T\rightarrow 0$: approaches greedy; $T=1$: ordinary sampling.
 \pause
-\item Top-$k$ sampling: sample proportionally from top $k$ most probable words
+\item Top-$k$ sampling: sample proportionally from the $k$ most probable tokens.
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Decoding (word generation): Top-$p$}
+\begin{frame}{Decoding: Top-$p$ (nucleus) sampling}
 
 \begin{itemize}
-\item Top-$p$ (nucleus) sampling samples from the smallest set of tokens whose
-cumulative probability exceeds a threshold $p \in (0,1)$.
-\item Let $\mathcal{V}_p$ be the smallest set such that
+\item Sort tokens by decreasing next-token probability.
+\item For $p\in(0,1)$, retain the smallest leading set $\mathcal V_p$ with
 \[
 \sum_{x \in \mathcal{V}_p} p_\theta(x \mid x_{<i}) \ge p.
 \]
-\item Sample
+\item Renormalize within this set, then sample:
 \[
-x_i \sim p_\theta(x \mid x_{<i}), \quad x \in \mathcal{V}_p.
+\widetilde p_\theta(x\mid x_{<i})=
+\begin{cases}
+\displaystyle\frac{p_\theta(x\mid x_{<i})}{\sum_{v\in\mathcal V_p}p_\theta(v\mid x_{<i})},&x\in\mathcal V_p,\\[2mm]
+0,&x\notin\mathcal V_p.
+\end{cases}
+\]
+\[
+x_i\sim\widetilde p_\theta(x\mid x_{<i}).
 \]
 \item Adapts the number of candidate tokens to model uncertainty.
-\item Common default in modern LLMs (e.g.\ $p = 0.9$).
 \end{itemize}
+{\footnotesize Holtzman et al. (2020), \href{https://arxiv.org/abs/1904.09751}{\emph{The Curious Case of Neural Text Degeneration}}, ICLR.}
 
+\end{frame}
+
+\begin{frame}{Pair discussion: Which tokens remain?}
+At one generation step, the model assigns:
+\begin{center}
+\begin{tabular}{lccc}
+Token & \texttt{A} & \texttt{B} & \texttt{C}\\
+Probability & $0.6$ & $0.3$ & $0.1$
+\end{tabular}
+\end{center}
+\uured{Pairs, 1--2 minutes:}
+\begin{itemize}
+\item With top-$p$ threshold $p=0.8$, which tokens remain and what are their new probabilities?
+\item Would greedy decoding guarantee a factually correct answer?
+\end{itemize}
+\pause
+\uured{Answer:}
+\begin{itemize}
+\item Retain \texttt{A} and \texttt{B}: their mass is $0.9$. Renormalize to $2/3$ and $1/3$.
+\item Greedy selects \texttt{A}; high probability does not guarantee factual correctness.
+\end{itemize}
 \end{frame}
 
 \section{Training}
@@ -694,11 +721,11 @@ x_i \sim p_\theta(x \mid x_{<i}), \quad x \in \mathcal{V}_p.
 \item Out-of-vocabulary problem
 \pause
 \end{itemize}
-\item \uured{Byte-pair encoding (BPE)}: \\Combine most common characters until predefined vocabulary is reached
+\item \uured{Byte-pair encoding (BPE)}: \\Repeatedly merge the most frequent adjacent token pair.
 \pause
-\item \uured{Wordpiece encoding (WE)}: \\Similar to BPE, but uses a language model to score which to merge
+\item \uured{WordPiece}: \\An illustrative merge score rewards association beyond individual token frequencies (see L5).
 \pause
-\item \uured{Unigram tokenizer}: \\Like WE, but start with a large vocabulary and trim it down.
+\item \uured{Unigram tokenizer}: \\Start with a large vocabulary; remove pieces whose removal least increases the unigram-model loss.
 \end{itemize}
 
 \end{frame}
@@ -706,7 +733,7 @@ x_i \sim p_\theta(x \mid x_{<i}), \quad x \in \mathcal{V}_p.
 \begin{frame}{Pretraining task/Loss}
 
 \begin{itemize}
-\item The most common task is language modeling (LM), i.e. maximizing
+\item Autoregressive language modeling minimizes the negative log-likelihood:
 \[
 \mathcal{L}(\theta)
 =
@@ -802,8 +829,11 @@ x_i \sim p_\theta(x \mid x_{<i}), \quad x \in \mathcal{V}_p.
 \item Unlike pre-training, instruction tuning is often \uured{more efficient}.
 \item Usually, \uured{only a moderate number of instances} are used for training.
 \pause
-\item The training objective (i.e., usually sequence-to-sequence loss)
-% TODO: Elaborate on teacher forcing and seq-2-seq loss
+\item For a decoder-only LLM, minimize response-token cross-entropy:
+\[
+-\sum_{t=1}^{m}\log p_\theta(y_t\mid I,x,y_{<t}).
+\]
+Here $I$ is the instruction, $x$ the input, and $y$ the target response.
 \pause
 \item Smaller batch size and learning rate
 \pause
@@ -925,8 +955,9 @@ x_i \sim p_\theta(x \mid x_{<i}), \quad x \in \mathcal{V}_p.
 \item Reinforcement learning algorithm aligning the LLM
 \end{enumerate}
 \pause
-\item \uured{Idea:} The reward model (RM) learn human preferences
-\item RM: A fine-tuned smaller LM or a LM trained from scratch using human preference data.
+\item \uured{Idea:} The reward model predicts human preferences.
+\item RM: A model trained on preference comparisons to score prompt--response pairs; it need not be smaller than the LLM.
+\item This score is a proxy for preferences, not a guarantee of truth.
 \pause
 \item The reinforcement learning algorithm:
 \begin{itemize}
@@ -1038,25 +1069,25 @@ User query $\rightarrow$ Retriever $\rightarrow$ Relevant documents $\rightarrow
 \begin{itemize}
 \item Let $q$ denote the user query.
 \pause
-\item A retriever selects a set of documents:
+\item A probabilistic view: select a document set with distribution $p_\phi(D\mid q)$:
 \[
-D_q = \{d_1, \dots, d_k\} \sim p_\phi(d \mid q)
+D_q = \{d_1, \dots, d_k\} \sim p_\phi(D \mid q)
 \]
 \pause
 \item The LLM generates an answer conditioned on both query and documents:
 \[
 y \sim p_\theta(y \mid q, D_q)
 \]
-\item Overall, RAG approximates:
+\item Marginalizing over document sets gives:
 \[
-p(y \mid q) = \sum_{D} p_\theta(y \mid q, D)\, p_\phi(D \mid q)
+p_{\theta,\phi}(y \mid q) = \sum_{D} p_\theta(y \mid q, D)\, p_\phi(D \mid q)
 \]
 \end{itemize}
 
 % \vspace{0.3cm}
 
 \begin{itemize}
-\item Retriever often implemented via vector search (embeddings).
+\item In practice, retrieval often returns a fixed top-$k$ set via vector search.
 \item Generator is a standard autoregressive LLM.
 \item Can be interpreted as latent-variable modeling.
 \end{itemize}
@@ -1070,9 +1101,9 @@ p(y \mid q) = \sum_{D} p_\theta(y \mid q, D)\, p_\phi(D \mid q)
 
 \begin{itemize}
 \item \uured{Prompt engineering}: \\Designing prompts to produce good results with \uured{in-context learning}
-\item In practice: Moving into the \uured{right position in embedding space}.
+\item Prompts change contextual representations and next-token probabilities.
 \pause
-\item Four different areas affecting the performance (Zhou et al (2023):
+\item Four aspects of prompt design (Zhou et al., 2023):
 \begin{enumerate}
 \pause
 \item \uured{Task description}: Describe the task clearly.
@@ -1083,9 +1114,9 @@ p(y \mid q) = \sum_{D} p_\theta(y \mid q, D)\, p_\phi(D \mid q)
 \pause
 \item \uured{Prompt style}:
 \begin{itemize}
-\item OpenAI suggest to sepratate examples with hashtags.
-\item Most pre-training data is in English, so using english improves performance
-\item "Think through this step by step", and unintuitive "Take a deep breadth and think it through".
+\item Use clear separators between instructions and examples.
+\item Test language and wording on representative examples.
+\item Step-by-step prompting may help; effects depend on the model and task.
 \end{itemize}
 \end{enumerate}
 \end{itemize}
@@ -1097,13 +1128,22 @@ p(y \mid q) = \sum_{D} p_\theta(y \mid q, D)\, p_\phi(D \mid q)
 
 % \item See Zhou et al. (2023), Table 14.
 \begin{itemize}
-\item \uured{Express your goal clearly}, e.g. make the prompt self-contained (avoid propositions like they, it etc)
+\item \uured{Express your goal clearly}, e.g. make the prompt self-contained (avoid ambiguous pronouns like they, it etc)
 \pause
 \item \uured{Decompose into detailed, easy-to-solve sub-tasks}, e.g. "Check if the above solution is correct"
 \item \uured{Provide few-shot examples/demonstrations}
-\item \uured{Use LLM friendly formats}, e.g. use qutation marks and hashtags to separate examples
+\item \uured{Use clear formats}, e.g. quotation marks to separate examples
 \end{itemize}
 
+\end{frame}
+
+\begin{frame}{Evaluating prompts}
+\begin{enumerate}
+\item Choose a metric and separate demonstration, validation and test examples.
+\item Compare prompts on validation cases, keeping the model and decoding settings fixed.
+\item Freeze the prompt and demonstrations, then evaluate on the untouched test set.
+\end{enumerate}
+Choosing a prompt is model selection, even with fixed model weights.
 \end{frame}
 
 % TODO: Add See Zhou et al. (2023), Table 14.
