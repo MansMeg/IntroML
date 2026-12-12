@@ -277,7 +277,8 @@ p(z_{t-1} \mid z_t, w) =
 \]
 
 \begin{itemize}
-\item Mean predicted by a neural network with weights $w$
+\item $w$: all trainable network parameters (weights and biases)
+\item Network predicts the mean $\mu(z_t,w,t)$
 \item Variance often fixed
 \item Decoder shared across all steps
 \end{itemize}
@@ -312,27 +313,92 @@ p(z_{t-1} \mid z_t, w) =
 %========================================================
 
 \begin{frame}
-\frametitle{Training Objective}
+\frametitle{Diffusion Training: The ELBO}
+\setlength{\parskip}{1.5mm}
+
+Introduce a variational distribution, now over the
+whole trajectory $z_{1:T}=(z_1,\ldots,z_T)$:
+\[
+\mathcal L(w;x)
+=\mathbb E_{q(z_{1:T}\mid x)}
+\left[\log\frac{p(x,z_{1:T}\mid w)}{q(z_{1:T}\mid x)}\right]
+\leq\log p(x\mid w).
+\]
+\pause
 
 \begin{itemize}
-\item Exact likelihood is intractable
-\item Derived from an Evidence Lower Bound (ELBO); often trained with a reweighted loss
-\item Very similar to VAE training
+\item VAE: learn encoder $q_\phi(z\mid x)$ and decoder $p_\theta(x\mid z)$.
+\pause
+\item Diffusion: $q(z_{1:T}\mid x)$ is the \uured{fixed noising process}.
+\pause
+\item Learn only $w$, the reverse network's weights and biases, by maximizing the average ELBO over training images.
+\item No gradient through a learned encoder is needed.
 \end{itemize}
+
+{\footnotesize Bishop \& Bishop (2024), Eqs. 20.21--20.25.}
 
 \end{frame}
 
 %--------------------------------------------------------
 
 \begin{frame}
-\frametitle{ELBO Interpretation}
+\frametitle{From the ELBO to Squared Error}
+\small
+\setlength{\parskip}{1mm}
+
+ELBO terms depending on $w$: reconstruction ($t=1$) and
+KL terms matching reverse distributions ($t>1$).
+\pause
+
+During training, $x$ is known, so $q(z_{t-1}\mid z_t,x)$ is a
+known Gaussian with mean $m_t=m_t(x,z_t)$:
+\[
+\begin{aligned}
+&D_{\mathrm{KL}}\!\left(q(z_{t-1}\mid z_t,x)\,\|\,p(z_{t-1}\mid z_t,w)\right)\\
+&\qquad=\frac{1}{2\beta_t}\|m_t-\mu(z_t,w,t)\|^2+C_t.
+\end{aligned}
+\]
+$C_t$ is independent of $w$: training matches the means.
+\pause
+
+Parameterize $\mu$ using a noise predictor $g(z_t,w,t)$.
+The same KL becomes
+\[
+c_t\|\varepsilon-g(z_t,w,t)\|^2+C_t,
+\qquad c_t=\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}.
+\]
+The $t=1$ reconstruction term also gives a noise-prediction squared error.
+
+{\footnotesize Bishop \& Bishop (2024), Eqs. 20.32--20.39.}
+
+\end{frame}
+
+%--------------------------------------------------------
+
+\begin{frame}
+\frametitle{Why Predict the Noise?}
+\setlength{\parskip}{1.5mm}
+
+We create the noisy training image ourselves:
+\[
+z_t=\sqrt{\alpha_t}x+\sqrt{1-\alpha_t}\,\varepsilon,
+\qquad\varepsilon\sim\mathcal N(0,I).
+\]
 
 \begin{itemize}
-\item Reconstruction term
-\item Consistency terms between forward and reverse processes
-\item Encoder distribution is fixed
-\item Only decoder parameters are learned
+\item We know the target $\varepsilon$ for every training example.
+\pause
+\item The target has the same standard Gaussian distribution at every noise level $t$.
+\pause
+\item A noise prediction also gives a clean-image estimate:
+\[
+\widehat x=\frac{z_t-\sqrt{1-\alpha_t}\,g(z_t,w,t)}{\sqrt{\alpha_t}}.
+\]
+\pause
+\item Predicting noise is a useful parameterization of denoising. Ho et al. (2020) found improved sample quality.
 \end{itemize}
+
+{\footnotesize Bishop \& Bishop (2024), Sec. 20.2.4.}
 
 \end{frame}
 
@@ -357,21 +423,11 @@ Key idea:
 %--------------------------------------------------------
 
 \begin{frame}
-\frametitle{Sampling from the Model}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.95\textwidth]{fig/Algo_20_2_generation.png}
-\caption{Algorithm 20.2 from Bishop \& Bishop (2024). In the final line, evaluate $g$ at $t=1$.}
-\end{figure}
-
-\end{frame}
-
-\begin{frame}
 \frametitle{Final Training Loss}
 
 A common simplified loss to minimize:
 \[
+J_{\mathrm{simple}}(w)=
 \mathbb{E}_{x,t,\varepsilon}
 \left[
 \| \varepsilon - g(z_t, w, t) \|^2
@@ -384,6 +440,42 @@ A common simplified loss to minimize:
 \item Drops time-dependent ELBO weights: this is a reweighted objective
 \end{itemize}
 
+{\footnotesize Bishop \& Bishop (2024), Eq. 20.40.}
+
+\end{frame}
+
+%--------------------------------------------------------
+
+\begin{frame}
+\frametitle{One Training Update}
+\setlength{\parskip}{1mm}
+
+For each image in a minibatch:
+\begin{enumerate}
+\item Sample a clean training image $x$.
+\pause
+\item Sample $t\sim\mathrm{Uniform}\{1,\ldots,T\}$ and
+$\varepsilon\sim\mathcal N(0,I)$.
+\pause
+\item Construct $z_t$ directly:
+\[
+z_t=\sqrt{\alpha_t}x+\sqrt{1-\alpha_t}\,\varepsilon.
+\]
+\pause
+\item Predict $g(z_t,w,t)$ and compute
+$\ell(w)=\|\varepsilon-g(z_t,w,t)\|^2$.
+\end{enumerate}
+\pause
+Average the losses, backpropagate, and update $w$ with an optimizer.
+
+\begin{itemize}
+\item \uured{Inputs:} $z_t,t$. \uured{Target:} the known aggregate noise $\varepsilon$.
+\item One timestep per image gives a stochastic gradient estimate,
+without simulating a full chain.
+\end{itemize}
+
+{\footnotesize Bishop \& Bishop (2024), Algorithm 20.1.}
+
 \end{frame}
 
 \begin{frame}
@@ -393,6 +485,19 @@ A common simplified loss to minimize:
 \centering
 \includegraphics[width=0.95\textwidth]{fig/Algo_20_1_training.png}
 \caption{Algorithm 20.1 from Bishop \& Bishop (2024).}
+\end{figure}
+
+\end{frame}
+
+%--------------------------------------------------------
+
+\begin{frame}
+\frametitle{Sampling from the Model}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{fig/Algo_20_2_generation.png}
+\caption{Algorithm 20.2 from Bishop \& Bishop (2024). In the final line, evaluate $g$ at $t=1$.}
 \end{figure}
 
 \end{frame}
