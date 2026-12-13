@@ -367,15 +367,6 @@ Bayes' rule and the Markov property give
 q(z_{t-1}\mid z_t,x)
 \propto q(z_t\mid z_{t-1})\,q(z_{t-1}\mid x).
 \]
-Both factors are Gaussian functions of $z_{t-1}$, so their product
-defines a Gaussian with analytically known mean and variance.
-\pause
-
-\begin{itemize}
-\item We know the \uured{distribution} of the previous state ($q(z_{t-1}\mid z_t,x)$), rather than its exact value.
-\pause
-\item During generation, $x$ is unavailable. We use the learned reverse model $p(z_{t-1}\mid z_t,w)$.
-\end{itemize}
 
 {\footnotesize Bishop \& Bishop (2024), Eqs. 20.13--20.17.}
 
@@ -411,8 +402,6 @@ Recall $\alpha_t=\prod_{\tau=1}^{t}(1-\beta_\tau)$.
 \begin{itemize}
 \item $m_t$ combines information from $x$ and $z_t$.
 \item $\sigma_t^2$ describes the remaining uncertainty about $z_{t-1}$.
-\pause
-\item \uured{Training:} the KL penalty compares this known mean $m_t(x,z_t)$ with the learned reverse mean $\mu(z_t,w,t)$.
 \end{itemize}
 
 {\footnotesize Bishop \& Bishop (2024), Eqs. 20.15--20.17 and 20.33.}
@@ -420,6 +409,17 @@ Recall $\alpha_t=\prod_{\tau=1}^{t}(1-\beta_\tau)$.
 \end{frame}
 
 %--------------------------------------------------------
+\begin{frame}{Wrapping it up}
+
+\begin{itemize}
+\item We know the \uured{distribution} of the previous state, $q(z_{t-1}\mid z_t,x)$, rather than its exact value.
+\pause
+\item During generation, $x$ is unavailable. We use the learned reverse model $p(z_{t-1}\mid z_t,w)$.
+\pause
+\item \uured{Training:} the KL penalty compares this known mean $m_t(x,z_t)$ from $q(z_{t-1}\mid z_t,x)$ with the learned reverse mean $\mu_t(z_t,w)$ from $p(z_{t-1}\mid z_t,w)$.
+\end{itemize}
+\end{frame}
+
 
 \begin{frame}
 \frametitle{How KL Terms Enter the ELBO}
