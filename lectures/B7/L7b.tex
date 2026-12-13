@@ -1165,6 +1165,51 @@ p_{\theta,\phi}(y \mid q) = \sum_{D} p_\theta(y \mid q, D)\, p_\phi(D \mid q)
 \end{frame}
 
 
+\begin{frame}{Tool Use: The Interaction Loop}
+
+\[
+\text{Model}\xrightarrow{\text{tool request}}\text{Application}
+\xrightarrow{\text{tool result}}\text{Model}
+\]
+
+\begin{enumerate}
+\item The model generates a request: tool name and arguments.
+\pause
+\item The application executes the available tool, e.g. search, a calculator or code execution.
+\pause
+\item The result enters the model's context. The model can answer or request another tool call.
+\end{enumerate}
+\pause
+
+\uured{Example:} a calculator request for $113329+719292$
+returns $832621$, which the model can use in its answer.
+
+Search provides evidence; calculation tools execute computations.
+
+{\footnotesize Anthropic (2024), \href{https://www.anthropic.com/research/building-effective-agents}{Building effective agents}.}
+
+\end{frame}
+
+\begin{frame}{From Tool Use to Agents}
+
+A useful distinction between LLM systems:
+\begin{itemize}
+\item \uured{Workflow}: application code prescribes the steps involving the model and tools.
+\pause
+\item \uured{Agent}: the model chooses successive actions toward a goal, using results to decide what to do next.
+\pause
+\item Example: a coding agent inspects files, edits code, runs tests and revises if tests fail.
+\item The loop continues until the task is done or a stopping condition is reached.
+\end{itemize}
+\pause
+
+Both workflows and agents can use retrieval and other tools.
+A single tool call can be part of a fixed workflow.
+
+{\footnotesize Anthropic (2024), \href{https://www.anthropic.com/research/building-effective-agents}{Building effective agents}.}
+
+\end{frame}
+
 \subsection{Prompt engineering}
 
 \begin{frame}{Prompt engineering}
