@@ -390,24 +390,51 @@ Generated text can be fluent yet false or unsupported.
 
 \end{frame}
 
-\begin{frame}{Hallucinations: Example}
+\begin{frame}{Hallucinations: Checking a Calculation}
 
+\uured{Fictitious report:} Nordvik Widgets had revenue of $80$ million in 2025 and $100$ million in 2026. No other information is provided.
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.99\textwidth]{fig/hall_llama70B}
-\caption{Hallucinations with Llama 2 (70B, from 2023-11-25)}
-\end{figure}
+\uured{Question:} By what percentage did revenue increase?
+\pause
+
+\uured{Observed ChatGPT response:}
+\begin{quote}
+``Revenue increased by $25\%$.''
+\end{quote}
+
+Check: $100\,(100-80)/80=25\%$.
+
+{\footnotesize Recorded 13 December 2026 in a logged-out ChatGPT session. Model version and reasoning setting were not shown. No tool calls were shown.}
+
+% Both current examples are excerpts from one response to this exact prompt:
+% Fictitious report: Nordvik Widgets had revenue of 80 million in 2025 and
+% 100 million in 2026. No other information is provided.
+% 1. By what percentage did revenue increase?
+% 2. Why did revenue increase?
+% Reply in English, with one short sentence per question. Do not use tools.
+% Observed response, 13 December 2026:
+% 1. Revenue increased by 25%.
+% 2. The reason for the increase cannot be determined from the information provided.
 
 \end{frame}
 
-\begin{frame}{Rejecting a False Premise}
+\begin{frame}{Hallucinations: Missing Evidence}
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.99\textwidth]{fig/hall_gpt35}
-\caption{GPT-3.5 correctly rejects the question's false premise (25 November 2023).}
-\end{figure}
+The same fictitious report gives revenues, but no explanation for the increase.
+
+\uured{Question:} Why did revenue increase?
+\pause
+
+\uured{Observed ChatGPT response:}
+\begin{quote}
+``The reason for the increase cannot be determined from the information provided.''
+\end{quote}
+
+The response acknowledges missing evidence. Inventing a cause would be unsupported.
+
+One correct response does not establish reliability on other questions.
+
+{\footnotesize Same ChatGPT response, 13 December 2026. Logged-out session, model version and reasoning setting not shown, no tool calls shown.}
 
 \end{frame}
 
@@ -428,11 +455,13 @@ Generated text can be fluent yet false or unsupported.
 \begin{frame}{Hallucinations: Mitigations}
 % What is it?
 \begin{itemize}
-\item Decoding strategies % Dziri et al. [136] observe a positive correlation between increased diversity in response generation and hallucinations.
-\item Retrieval-augmented generation (RAG) % For (i), a retriever module retrieves the top-k relevant documents (or passages) for a query from a large corpus of text. Then, for (ii), we feed these retrieved documents to the language model together with the initial prompt. In theory, using an external data source may also make it eas- ier to interpret which knowledge is retrieved and update it without tediously fine-tuning the model.
-\item Instruction-tuning/alignment
-\item Quality of training data
+\item Retrieve relevant evidence (RAG).
+\item Check that the sources support the claims.
+\item Verify calculations with a calculator or code.
+\item Abstain when the available evidence is insufficient.
 \end{itemize}
+
+Lower temperature reduces randomness. It does not verify facts.
 
 \end{frame}
 
@@ -729,9 +758,10 @@ A fixed tokenizer maps text to token IDs $x_1,\ldots,x_n$.
 - \sum_{i=1}^{n}
 \log p_\theta\!\left( x_i \mid x_{< i} \right).
 \]
-\item Why is this good/result in good models?\pause
+\item Why can next-token prediction produce useful capabilities?\pause
 \begin{itemize}
-\item To better and better predict text we need to increase the \uured{understanding} of the model. \\ e.g. "Biden and Xi had a meeting on the role of ..." (truth: artificial intelligence)
+\item Prediction can teach useful representations of language, facts and relationships.
+\item The objective remains text prediction. It does not guarantee factual correctness.
 \end{itemize}
 \end{itemize}
 
@@ -764,6 +794,8 @@ A fixed tokenizer maps text to token IDs $x_1,\ldots,x_n$.
 \item \uured{Alignment}: encourage helpful, honest and safe behaviour.
 \pause
 \item Post-training can also improve task capabilities, e.g. solving mathematical and coding problems.
+\item Training examples can include multi-turn conversations, tool requests and tool results. The application executes tools during use.
+% Example: gpt-oss Model Card (2025), Section 2.5.3, Agentic Tool Use.
 \end{itemize}
 \end{frame}
 
@@ -958,7 +990,7 @@ the model conditions on \uured{retrieved documents}.
 \end{itemize}
 
 \begin{center}
-User query $\rightarrow$ Retriever $\rightarrow$ Relevant documents $\rightarrow$ LLM $\rightarrow$ Output
+Query $\rightarrow$ Retriever $\rightarrow$ Documents $\rightarrow$ LLM $\rightarrow$ Output
 \end{center}
 
 \begin{itemize}
@@ -968,6 +1000,7 @@ User query $\rightarrow$ Retriever $\rightarrow$ Relevant documents $\rightarrow
 \item knowledge bases, APIs, logs, Wikipedia
 \end{itemize}
 \item Knowledge can be updated \uured{without retraining} the LLM.
+\item Retrieval can repeat: inspect the evidence, identify gaps and search again before answering.
 \end{itemize}
 
 \end{frame}
@@ -1057,9 +1090,10 @@ A single tool call can be part of a fixed workflow.
 Prompt engineering designs instructions, examples and context.
 
 \begin{itemize}
-\item \uured{State the goal and essential constraints clearly.}
+\item \uured{State the goal, constraints and how to check success.}
 \pause
 \item \uured{Break complex work into checkable steps.}
+\item For reasoning models, explicitly requesting every reasoning step may not improve results.
 \item \uured{Use a small, diverse set of representative examples:}
 \begin{itemize}
 \item Complete report: ``Revenue grew by $25\%$ ($80$ to $100$ million).''
@@ -1069,7 +1103,7 @@ Prompt engineering designs instructions, examples and context.
 \item \uured{Separate instructions and examples clearly.}
 \end{itemize}
 
-{\footnotesize Guidance: Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
+{\footnotesize Guidance: Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}; OpenAI, \href{https://developers.openai.com/api/docs/guides/reasoning}{Reasoning models}.}
 
 \end{frame}
 
@@ -1079,7 +1113,7 @@ Prompt engineering designs instructions, examples and context.
 \begin{itemize}
 \item \uured{Context}: instructions, examples, conversation history, retrieved documents and tool results available for the current prediction.
 \pause
-\item A larger context window holds more information. Retrieval selects relevant evidence; both can be useful together.
+\item A larger context window holds more information, but does not guarantee reliable use of it. Retrieval and concise memory can help focus the context.
 \pause
 \item \uured{Stored memory}: the application saves information across sessions and retrieves it into later context.
 \pause
@@ -1102,14 +1136,15 @@ Before each model call, select the relevant instructions, examples, history and 
 
 \end{frame}
 
-\begin{frame}{Selecting Prompts and Systems}
+\begin{frame}{Selecting Models, Prompts and Systems}
 \setlength{\parskip}{1.5mm}
 \begin{enumerate}
 \item Choose a metric and separate demonstration, validation and test examples.
-\item Compare alternatives on validation cases. Record the model, prompt, decoding settings, tools and reasoning budget.
+\item Compare smaller and larger models and available reasoning budgets on the same validation report questions. Measure quality, response time and cost per completed task.
+\item Record the model, prompt, decoding settings, tools and reasoning budget.
 \item Freeze the chosen configuration, then evaluate on the untouched test set.
 \end{enumerate}
-Choosing a prompt or system configuration is model selection, even with fixed model weights.
+Choosing a model, prompt or system configuration is model selection, even with fixed model weights.
 \pause
 
 \uured{``Do the simplest thing that works.''}
