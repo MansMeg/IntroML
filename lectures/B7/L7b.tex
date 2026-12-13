@@ -98,6 +98,7 @@
   \item BERT: bidirectional encoder trained to predict masked tokens.\pause
   \item Decoder-only LLMs: predict next tokens and generate text.\pause
   \item Prompts can include instructions and examples for in-context learning.
+  \item Encoder models such as BERT remain useful for tasks such as classification.
 \end{itemize}
 
 \end{frame}
@@ -260,20 +261,6 @@ The preceding prompt uses labels \texttt{dax} and \texttt{wug}. You replace them
 \end{frame}
 
 
-\begin{frame}{In-context learning (ICL)}
-
-\begin{itemize}
-\item The problem: How to design the instructions ($I$) in a good way? \uured{Prompt engineering}.
-\pause
-\item The prompt changes internal representations and next-token probabilities; the weights stay fixed.
-\item Effects of prompt wording depend on the model and task.
-\pause
-\item The effectiveness of ICL is highly affected by the \uured{design of demonstrations} (Zhou et al., 2023) %[350, 370, 371]
-\end{itemize}
-
-\end{frame}
-
-
 %\begin{frame}{Demonstration}
 % Zhao see 6.1.2.
 % the selected demon- stration examples in ICL should contain sufficient informa- tion about the task to solve as well as be relevant to the test query, for the above two selection approaches.
@@ -308,21 +295,7 @@ The preceding prompt uses labels \texttt{dax} and \texttt{wug}. You replace them
 
 % Zhao Section 6.2
 
-\begin{itemize}
-\item Prompting strategy to improve performance in \uured{"reasoning"}
-\pause
-\item Incorporates \uured{intermediate reasoning steps}
-\item Instead of (input, output), we use (input, chain-of-thought, output)
-\pause
-\item Zero-shot CoT: "Lets think step by step"
-\end{itemize}
-
-\end{frame}
-
-
-\begin{frame}{Chain of thought (CoT) prompting}
-
-% Zhao Section 6.2
+CoT prompting includes intermediate reasoning steps in examples or generated answers.
 
 \begin{figure}[h]
 \centering
@@ -542,15 +515,10 @@ Generated text can be fluent yet false or unsupported.
 
 \begin{figure}[h]
 \centering
-\only<1>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig15saa}}
-\only<2>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig15sab}}
-\only<3>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig15sac}}
-\only<4>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig15sad}}
-\only<5>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig15sae}}
-\only<6>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig16a}}
-\only<7>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig17a}}
-\only<8>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig17b}}
-\only<9>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig17c}}
+\only<1>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig16a}}
+\only<2>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig17a}}
+\only<3>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig17b}}
+\only<4>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig17c}}
 
 \caption{Alammar, J (2019). The Illustrated GPT2 [Blog post]. Retrieved from \href{https://jalammar.github.io/illustrated-gpt2/}{jalammar.github.io/illustrated-gpt2/}
 }
@@ -562,22 +530,12 @@ Generated text can be fluent yet false or unsupported.
 \begin{frame}{The GPT output}
 % TODO: Add images from the Illustrated GPT-2
 
+Generate a token, append it to the context, and repeat.
+
 \begin{figure}[h]
 \centering
 \only<1>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig18a}}
 \only<2>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig18b}}
-\only<3>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig19a}}
-\only<4>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig19b}}
-\only<5>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig19c}}
-\only<6>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig19d}}
-\only<7>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig19e}}
-\only<8>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig19f}}
-\only<9>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig19g}}
-\only<10>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig19h}}
-\only<11>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig19i}}
-\only<12>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig19j}}
-\only<13>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig19k}}
-\only<14>{\includegraphics[width=0.99\textwidth]{fig/alammar2019_fig18a}}
 \caption{Alammar, J (2019). The Illustrated GPT2 [Blog post]. Retrieved from \href{https://jalammar.github.io/illustrated-gpt2/}{jalammar.github.io/illustrated-gpt2/}
 }
 \end{figure}
@@ -754,29 +712,9 @@ Probability & $0.6$ & $0.3$ & $0.1$
 
 
 
-\begin{frame}{Tokenization}
-% See p. 15
-\begin{itemize}
-\item Simple tokenization: Word based
-\pause
-\begin{itemize}
-\item Difficult in some languages (e.g. Chinese)
-\pause
-\item Generate large vocabularies with many different words
-\pause
-\item Out-of-vocabulary problem
-\pause
-\end{itemize}
-\item \uured{Byte-pair encoding (BPE)}: \\Repeatedly merge the most frequent adjacent token pair.
-\pause
-\item \uured{WordPiece}: \\An illustrative merge score rewards association beyond individual token frequencies (see L5).
-\pause
-\item \uured{Unigram tokenizer}: \\Start with a large vocabulary; remove pieces whose removal least increases the unigram-model loss.
-\end{itemize}
-
-\end{frame}
-
 \begin{frame}{Pretraining task/Loss}
+
+Recall from L5: models predict tokens, which need not be whole words.
 
 \begin{itemize}
 \item Autoregressive language modeling minimizes the negative log-likelihood:
@@ -827,20 +765,6 @@ Probability & $0.6$ & $0.3$ & $0.1$
 
 \subsection{Instruction tuning}
 
-\begin{frame}{Instruction tuning/following}
-
-% instruction tuning (discussed in Section 5.1)
-\begin{itemize}
-\item \uured{Instruction tuning}: fine-tuning pre-trained LLMs on a collection of formatted instances
-%\pause
-%\item Effective approach to adapting existing general LLMs to be domain-specific experts\\
-%e.g. fine-tune Flan-PaLM using medical datasets to create Med-PaLM
-\pause
-\item \uured{Effect of instruction tuning}: Performance improvement, a general approach to enhancing the abilities of existing language models
-\end{itemize}
-
-\end{frame}
-
 % TODO: Add example of instruction tuning from instructGPT paper
 
 \begin{frame}{Instruction tuning/following}
@@ -875,21 +799,13 @@ Probability & $0.6$ & $0.3$ & $0.1$
 
 % instruction tuning (discussed in Section 5.1)
 \begin{itemize}
-\item Unlike pre-training, instruction tuning is often \uured{more efficient}.
-\item Usually, \uured{only a moderate number of instances} are used for training.
+\item Train on instruction--response examples, updating the model parameters $\theta$.
 \pause
 \item For a decoder-only LLM, minimize response-token cross-entropy:
 \[
 -\sum_{t=1}^{m}\log p_\theta(y_t\mid I,x,y_{<t}).
 \]
 Here $I$ is the instruction, $x$ the input, and $y$ the target response.
-\pause
-\item Smaller batch size and learning rate
-\pause
-\item Balance the proportion of different tasks during fine-tuning
-\pause
-%A widely used method is the examples-proportional mixing strategy
-\item Pre-training data during instruction tuning as regularization% which can be regarded as regularization for model tuning
 \end{itemize}
 
 \end{frame}
@@ -908,83 +824,16 @@ Here $I$ is the instruction, $x$ the input, and $y$ the target response.
 
 \subsection{Alignment}
 
-\begin{frame}{Alignment tuning}
-
-% Aligning p 4 in Zhao
+\begin{frame}{Alignment: Goals and Red Teaming}
 
 \begin{itemize}
-\item \uured{Problems} with LLMs:
-\begin{itemize}
-\item fabricating false information (hallucinations)
-\item producing harmful, misleading, and biased output
-\end{itemize}
-% LLM may sometimes exhibit unintended behaviors, e.g., fabricating false information, pursuing inaccurate objectives, and producing harmful, misleading, and biased expressions [61, 293].
+\item \uured{Helpfulness}: assist users with their tasks clearly and effectively.
 \pause
-\item \uured{Alignment} of LLMs: Fine-tuning (like instruction tuning) but different criteria:
-\begin{itemize}
-\item helpfulness
-\item honesty
-\item harmlessness
-\end{itemize}
-% However, unlike the original pre-training and adaptation tuning (e.g., instruction tuning), such an alignment requires considering very different crite- ria (e.g., helpfulness, honesty, and harmlessness).
+\item \uured{Honesty}: provide accurate information and express appropriate uncertainty.
 \pause
-\item Alignment might harm the general performance of LLMs : \uured{alignment tax}%, which is called alignment tax in related literature [295].
-\item \uured{Red teaming}:
-\begin{enumerate}
-\item probe the model in an adversarial way to generate harmful outputs
-\item updates LLMs to prevent such outputs
-\end{enumerate}
-\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Alignment tuning: Criterias}
-
-% Aligning p 4 in Zhao
-% RLHF
-
-\begin{itemize}
-\item \uured{Helpfulness}
-\begin{itemize}
-\item Demonstrate a clear attempt to assist users in solving their tasks
-\item Answering questions in a concise and efficient manner
-\end{itemize}
+\item \uured{Harmlessness}: avoid harmful or discriminatory outputs.
 \pause
-\item \uured{Honesty}
-\begin{itemize}
-\item Present accurate content to users instead of fabricating information
-\item Convey appropriate degrees of uncertainty
-%iin order to avoid any form of deception or misrepresentation of information. This requires the model to know about its capabilities and levels of knowledge (e.g., “know unknowns”).
-\end{itemize}
-\pause
-\item \uured{Harmlessness}
-\begin{itemize}
-\item No offensive or discriminatory language
-\item Detect covert endeavors aimed for malicious purposes.
-\end{itemize}
-\end{itemize}
-
-% TODO: Find examples
-
-\end{frame}
-
-
-
-\begin{frame}{Alignment tuning: Human feedback}
-
-\begin{itemize}
-\item High-quality human feedback is crucial for aligning LLMs
-\pause
-\item \uured{Human Labeler Selection}: Usually native speakers.
-\pause
-\item Three ways to collect feedback (from humans):
-\begin{enumerate}
-\item Ranking based (choosing the best out of many suggestions)
-\pause
-\item Answering question about the model output (multiple choice)
-\pause
-\item Collect data about if the LLM is "breaking the rules" %helpful, correct, and harmless (as scores)
-\end{enumerate}
+\item \uured{Red teaming}: deliberately probe for failures, then use the findings to improve training and safeguards.
 \end{itemize}
 
 \end{frame}
@@ -1057,24 +906,14 @@ These methods can be combined during post-training.
 % Im here
 
 \begin{frame}{Values of LLMs}
+\setlength{\parskip}{1mm}
 
-\begin{itemize}
-\item Aligning will \uured{implicitly encode values} into LLMs
-\pause
-\item What are the values of an LLM?
-\pause
-\item Atari et al (2023) asked ChatGPT World Value Survey questions:
-\end{itemize}
-
-\end{frame}
-
-
-\begin{frame}{Values of LLMs}
+Alignment choices can encode values. What values do model responses reflect?
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.8\textwidth]{fig/atari_2023_fig2}
-\caption{Value dimensions (Atari et al., 2023, Figure 2)}
+\includegraphics[width=0.75\textwidth]{fig/atari_2023_fig2}
+\caption{ChatGPT responses to World Values Survey questions (Atari et al., 2023, Figure 2).}
 \end{figure}
 
 \end{frame}
@@ -1082,24 +921,6 @@ These methods can be combined during post-training.
 
 \section{Use}
 \frame{\sectionpage}
-
-\begin{frame}{Usage of LLM}
-\begin{itemize}
-\item Many areas of applications
-\item Probably just in the starting phase
-\pause
-\item Example applications:
-\begin{itemize}
-\item ChatBots/Q\&A in domains (Medical, Law etc)
-\item Virtual Assistants
-\item Text summarization
-\item Code Generation
-\item Information retrieval
-\end{itemize}
-\pause
-\item Still BERT is competetive in many ML tasks (e.g. see Sargeant et al 2025)% (see Ollion et al, 2023)
-\end{itemize}
-\end{frame}
 
 \begin{frame}{Retrieval-Augmented Generation (RAG)}
 
@@ -1209,29 +1030,25 @@ A single tool call can be part of a fixed workflow.
 
 \subsection{Prompt engineering}
 
-\begin{frame}{Prompt engineering}
+\begin{frame}{Prompt Engineering: Design Principles}
+\setlength{\parskip}{1mm}
+
+Prompt engineering designs instructions, examples and context.
 
 \begin{itemize}
-\item \uured{Prompt engineering}: \\Designing instructions and input context to produce useful results.
-\item Prompts change contextual representations and next-token probabilities.
+\item \uured{State the goal and essential constraints clearly.}
 \pause
-\item Four aspects of prompt design (Zhou et al., 2023):
-\begin{enumerate}
-\pause
-\item \uured{Task description}: Describe the task clearly.
-\pause
-\item \uured{Demonstration data}: Describe the example data for the LLM so it can be used.
-\pause
-\item \uured{Contextual information}: Background information on the task
-\pause
-\item \uured{Prompt style}:
+\item \uured{Break complex work into checkable steps.}
+\item \uured{Use a small, diverse set of representative examples:}
 \begin{itemize}
-\item Use clear separators between instructions and examples.
-\item Test language and wording on representative examples.
-\item Step-by-step prompting may help; effects depend on the model and task.
+\item Complete report: ``Revenue grew by $25\%$ ($80$ to $100$ million).''
+\item Missing information: ``The prior-year figure is missing.''
+\item Ambiguous request: ``Do you mean revenue or profit?''
 \end{itemize}
-\end{enumerate}
+\item \uured{Separate instructions and examples clearly.}
 \end{itemize}
+
+{\footnotesize Guidance: Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
 
 \end{frame}
 
@@ -1261,27 +1078,6 @@ A single tool call can be part of a fixed workflow.
 \end{figure}
 
 Before each model call, select the relevant instructions, examples, history and tool results.
-
-\end{frame}
-
-\begin{frame}{How to prompt: Design Principles}
-\setlength{\parskip}{1mm}
-
-% \item See Zhou et al. (2023), Table 14.
-\begin{itemize}
-\item \uured{State the goal and essential constraints clearly.}
-\pause
-\item \uured{Break complex work into checkable steps.}
-\item \uured{Use a small, diverse set of representative examples:}
-\begin{itemize}
-\item Complete report: ``Revenue grew by $25\%$ ($80$ to $100$ million).''
-\item Missing information: ``The prior-year figure is missing.''
-\item Ambiguous request: ``Do you mean revenue or profit?''
-\end{itemize}
-\item \uured{Separate instructions and examples clearly.}
-\end{itemize}
-
-{\footnotesize Guidance: Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
 
 \end{frame}
 
