@@ -128,35 +128,37 @@
 
 \begin{frame}{Examples of LLM prompting}
 
-Examples:
+Live demonstration: record the model, date, reasoning setting and tool access.
 \begin{enumerate}
-\item Can you please add 113329 and 719292? (true is 832621)
-\item Who is Olof Palme? Please respond both in English and Swedish.
+\item Add $113329$ and $719292$, first directly and then using a calculator.
+\item A fictitious report gives revenue of $80$ million in 2025 and $100$ million in 2026. Ask for the percentage increase.
+\item Ask why revenue increased. The report gives no explanation.
 \end{enumerate}
+\pause
+\uured{Reference answers:} $832621$; $25\%$; the cause is unknown from the report.
 
 \centering
 
-\href{https://chat.openai.com/}{\texttt{chatGPT}}
+\href{https://chatgpt.com/}{\texttt{ChatGPT}}
 
 \end{frame}
 
 
-\begin{frame}{Why is this working now?}
+\begin{frame}{Why Are LLMs So Capable?}
 
 \begin{itemize}
-\item Scaling of models:
-\begin{itemize}
-\item More computation thanks to the Transformer architecture\pause
-\item Larger models (GPT3 175B, PaLM 540B)\pause
-\item Larger datasets (1-2T tokens)
-\\ How long does it take to read 1T tokens at 10 tokens/s?\pause \uured{ (3171 years)} \pause
-\item All three are important (Zhou et al., 2023)\\
-\uured{Can we connect this back to the standard ML framework?}
-% Scaling laws has shown that all three matters and is of importance.
-\end{itemize}
+\item \uured{Pretraining scale}: model capacity, data and training computation.
 \pause
-\item Fine-tuning for to follow instructions (InstructGPT)
+\item \uured{Data quality}: relevant, diverse and well-filtered training examples.
+\pause
+\item \uured{Post-training}: instruction following, preferences and task rewards.
+\pause
+\item \uured{Inference-time computation}: reasoning and checking candidate answers.
+\pause
+\item \uured{System support}: retrieval, tools and useful context.
 \end{itemize}
+
+{\footnotesize Stanford AI100 (2026), \href{https://ai100.stanford.edu/reports/2026-report/deep-dives/deep-dive-two-scaling-era}{The Scaling Era}.}
 
 \end{frame}
 
