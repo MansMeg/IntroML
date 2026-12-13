@@ -1033,39 +1033,35 @@ Query $\rightarrow$ Retriever $\rightarrow$ Documents $\rightarrow$ LLM $\righta
 \item databases, document collections, PDFs
 \item knowledge bases, APIs, logs, Wikipedia
 \end{itemize}
-\item Knowledge can be updated \uured{without retraining} the LLM.
-\item Retrieval can repeat: inspect the evidence, identify gaps and search again before answering.
+\item The external knowledge source can be updated \uured{without retraining} the LLM.
+\item An agent can inspect the evidence, identify gaps and retrieve again before answering.
 \end{itemize}
 
 \end{frame}
 
 
-\begin{frame}{Retrieval-Augmented Generation (RAG): Formalization}
+\begin{frame}{RAG: Pipeline and Probabilistic View}
 
 \begin{itemize}
-\item Let $q$ denote the user query.
-\pause
-\item A probabilistic view: select a document set with distribution $p_\phi(D\mid q)$:
+\item For query $q$, retriever $R$ returns $D_q=R(q)$. The LLM generates:
 \[
-D_q = \{d_1, \dots, d_k\} \sim p_\phi(D \mid q)
+y \sim p_\theta(y \mid q, D_q).
 \]
 \pause
-\item The LLM generates an answer conditioned on both query and documents:
+\item One probabilistic model instead samples document sets:
 \[
-y \sim p_\theta(y \mid q, D_q)
+D_q = \{d_1, \dots, d_k\} \sim p_\phi(D \mid q).
 \]
-\item Marginalizing over document sets gives:
+\pause
+\item In this latent-retrieval model, marginalizing gives:
 \[
-p_{\theta,\phi}(y \mid q) = \sum_{D} p_\theta(y \mid q, D)\, p_\phi(D \mid q)
+p_{\theta,\phi}(y \mid q) = \sum_{D} p_\theta(y \mid q, D)\, p_\phi(D \mid q).
 \]
 \end{itemize}
 
-% \vspace{0.3cm}
-
 \begin{itemize}
-\item In practice, retrieval often returns a fixed top-$k$ set via vector search.
-\item Generator is a standard autoregressive LLM.
-\item Can be interpreted as latent-variable modeling.
+\item Many applications condition on retrieved results without sampling or marginalizing over document sets.
+\item Retrieval can use keyword, vector or hybrid search.
 \end{itemize}
 
 \end{frame}
