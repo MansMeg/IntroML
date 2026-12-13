@@ -63,7 +63,7 @@
       \pause
       \item pre-trained on very large data
       \pause
-      \item post-trained to be used for specific tasks
+      \item often post-trained to follow instructions and improve task performance
   \end{itemize}
   \item Large Language Models (LLM) are commonly:
   \begin{itemize}
@@ -89,6 +89,7 @@
 \begin{itemize}
 \item \uured{Training} changes the model weights.
 \item During \uured{use}, the application supplies context and executes tool calls. The model weights usually stay fixed.
+\item \uured{Prompt}: the input given to a model to guide its response. It can include instructions, a question, examples and supporting information.
 \end{itemize}
 
 \end{frame}
@@ -355,8 +356,8 @@ Generated text can be fluent yet false or unsupported.
 \pause
 \item Unsupported information is not necessarily false.
 % \item Hallucinations can be a major problem.
-% TODO: Change this reference  to Open AIs report on hallucinations
-\item See Huang et al (2023) for a survey on hallucination %https://arxiv.org/pdf/2311.05232.pdf
+\item See OpenAI (2025), \href{https://arxiv.org/abs/2509.04664}{Why Language Models Hallucinate}.
+% Intrinsic/extrinsic terminology: Huang et al. (2023), https://arxiv.org/abs/2311.05232
 \end{itemize}
 
 \end{frame}
@@ -459,13 +460,14 @@ One correct response does not establish reliability on other questions.
 
 \end{frame}
 
-\begin{frame}{Hallucinations: Mitigations}
-% What is it?
+\begin{frame}{Hallucinations: Checks During Use}
+
+When you use an existing model:
 \begin{itemize}
-\item Retrieve relevant evidence (RAG).
-\item Check that the sources support the claims.
+\item Supply relevant source material, or use retrieval (RAG).
+\item Check that cited sources exist and support the claims.
 \item Verify calculations with a calculator or code.
-\item Abstain when the available evidence is insufficient.
+\item Ask the model to acknowledge when the source provides insufficient evidence.
 \end{itemize}
 
 Lower temperature reduces randomness. It does not verify facts.
@@ -778,15 +780,17 @@ A fixed tokenizer maps text to token IDs $x_1,\ldots,x_n$.
 \begin{frame}{Why next-token prediction?}
 \setlength{\parskip}{1mm}
 
-% TODO: Elaborate on this slide. Why is this relevant to do?
 \begin{itemize}
-\item Why can next-token prediction produce useful capabilities?\pause
-\begin{itemize}
-\item Prediction can teach useful representations of language, facts and relationships.
-\item The objective remains text prediction. It does not guarantee factual correctness.
-\end{itemize}
+\item \uured{Self-supervision}: the next token in the text supplies the target. This creates many training examples without manual task labels.
+\pause
+\item \uured{Useful representations}: prediction can teach grammar, facts and relationships between concepts.
+\pause
+\item \uured{Transfer}: reuse the learned model for different tasks through prompting or post-training.
+\pause
+\item \uured{Limitation}: predicting likely text does not guarantee factual correctness.
 \end{itemize}
 
+{\footnotesize OpenAI (2019), \href{https://openai.com/index/better-language-models/}{Better language models and their implications}.}
 
 \end{frame}
 
@@ -1005,14 +1009,14 @@ Alignment choices can encode values. What values do model responses reflect?
 \begin{itemize}
 \item \uured{Context}: instructions, examples, conversation history, retrieved documents and tool results available for the current prediction.
 \pause
-\item A larger context window holds more information, but does not guarantee reliable use of it. Retrieval and concise memory can help focus the context.
+\item A larger window holds more tokens. \uured{Context rot}: performance can degrade as context grows or becomes cluttered. Retrieval and concise memory can help.
 \pause
 \item \uured{Stored memory}: the application saves information across sessions and retrieves it into later context.
 \pause
 \item Saving and retrieving memory changes the context while model weights stay fixed. Fine-tuning updates the weights.
 \end{itemize}
 
-% TODO: Add/describe Context rot in this slide.
+% Context rot: Hong et al. (2025), https://www.trychroma.com/research/context-rot
 
 {\footnotesize Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
 
