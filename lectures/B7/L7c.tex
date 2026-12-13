@@ -384,6 +384,79 @@ defines a Gaussian with analytically known mean and variance.
 %--------------------------------------------------------
 
 \begin{frame}
+\frametitle{The Known Reverse Gaussian}
+\small
+\setlength{\parskip}{1mm}
+
+For $t>1$, holding the clean image $x$ and noisy image $z_t$ fixed:
+\[
+q(z_{t-1}\mid z_t,x)
+=\mathcal N\!\left(m_t(x,z_t),\sigma_t^2 I\right).
+\]
+\pause
+
+Its mean and variance are
+\[
+\begin{aligned}
+m_t(x,z_t)
+&=\frac{\sqrt{\alpha_{t-1}}\beta_t}{1-\alpha_t}\,x
++\frac{\sqrt{1-\beta_t}(1-\alpha_{t-1})}{1-\alpha_t}\,z_t,\\[1mm]
+\sigma_t^2
+&=\frac{\beta_t(1-\alpha_{t-1})}{1-\alpha_t}.
+\end{aligned}
+\]
+Recall $\alpha_t=\prod_{\tau=1}^{t}(1-\beta_\tau)$.
+\pause
+
+\begin{itemize}
+\item $m_t$ combines information from $x$ and $z_t$.
+\item $\sigma_t^2$ describes the remaining uncertainty about $z_{t-1}$.
+\pause
+\item \uured{Training:} the KL penalty compares this known mean $m_t(x,z_t)$ with the learned reverse mean $\mu(z_t,w,t)$.
+\end{itemize}
+
+{\footnotesize Bishop \& Bishop (2024), Eqs. 20.15--20.17 and 20.33.}
+
+\end{frame}
+
+%--------------------------------------------------------
+
+\begin{frame}
+\frametitle{How KL Terms Enter the ELBO}
+\small
+\setlength{\parskip}{1mm}
+
+For one training image $x$, rewrite the ELBO as
+\[
+\begin{aligned}
+\mathcal L(w;x)
+={}&\mathbb E_{q(z_1\mid x)}[\log p(x\mid z_1,w)]\\
+&-\sum_{t=2}^{T}\mathbb E_{q(z_t\mid x)}\!\left[
+D_{\mathrm{KL}}\!\left(q(z_{t-1}\mid z_t,x)\,\|\,p(z_{t-1}\mid z_t,w)\right)
+\right]\\
+&+C(x).
+\end{aligned}
+\]
+\pause
+
+\begin{itemize}
+\item \uured{Reconstruction reward:} high probability for $x$ in the final reverse step.
+\pause
+\item \uured{KL penalties:} mismatch between each known conditional $q(z_{t-1}\mid z_t,x)$ and the learned reverse model $p(z_{t-1}\mid z_t,w)$.
+\item $C(x)$ is independent of $w$ because the forward process and prior are fixed.
+\end{itemize}
+\pause
+
+\uured{Key connection:} holding other terms fixed, smaller KL penalties
+give a larger ELBO.
+
+{\footnotesize Bishop \& Bishop (2024), Eq. 20.32 (up to terms constant in $w$).}
+
+\end{frame}
+
+%--------------------------------------------------------
+
+\begin{frame}
 \frametitle{From the ELBO to Squared Error}
 \small
 \setlength{\parskip}{1mm}
