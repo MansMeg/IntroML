@@ -499,8 +499,15 @@ squared errors between the means:
 \]
 Like $C^{(1)}(x)$, $C_t^{(2)}$ is independent of $w$.
 Training penalizes errors in the learned mean.
+\pause
 
-{\footnotesize Bishop \& Bishop (2024), Eq. 20.33.}
+\begin{itemize}
+\item $1/(2\beta_t)$ is the timestep-dependent \uured{weight} on the squared mean error.
+\pause
+\item After switching to noise prediction, the common simplified loss omits the corresponding weights $c_t$ (derived below). Ho et al. (2020) found improved sample quality.
+\end{itemize}
+
+{\footnotesize Bishop \& Bishop (2024), Eq. 20.33 and Sec. 20.2.4.}
 
 \end{frame}
 
