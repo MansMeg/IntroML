@@ -544,22 +544,29 @@ Train a neural network to predict that noise:
 
 \begin{frame}
 \frametitle{Why Predict the Noise?}
-\setlength{\parskip}{1.5mm}
+\small
+\setlength{\parskip}{1mm}
 
 \begin{itemize}
-\item Adding noise ourselves provides a known training target.
+\item We sample $\varepsilon\sim\mathcal N(0,I)$, so training knows the target. The network receives only $z_t$ and $t$.
 \pause
-\item The target has the same standard Gaussian distribution at every noise level $t$.
+\item Squared-error training learns the expected noise for this particular noisy input:
+\[
+g_t(z_t,w)\approx\mathbb E[\varepsilon\mid z_t,t].
+\]
+\pause
+\item This conditional mean depends on which clean images are plausible. Predicting noise therefore requires learning image structure.
+\pause
+\item The loss compares the predicted noise with the known target:
+$\|\varepsilon-g_t(z_t,w)\|^2$.
 \pause
 \item A noise prediction also gives a clean-image estimate:
 \[
 \widehat x=\frac{z_t-\sqrt{1-\alpha_t}\,g_t(z_t,w)}{\sqrt{\alpha_t}}.
 \]
-\pause
-\item Predicting noise is a useful parameterization of denoising. Ho et al. (2020) found improved sample quality.
 \end{itemize}
 
-{\footnotesize Bishop \& Bishop (2024), Sec. 20.2.4 and Eq. 20.34.}
+{\footnotesize Bishop \& Bishop (2024), Sec. 20.2.4, Eqs. 20.34 and 20.40.}
 
 \end{frame}
 
@@ -637,7 +644,7 @@ J_{\mathrm{simple}}(w)=
 \begin{itemize}
 \item $t\sim\mathrm{Uniform}\{1,\ldots,T\}$, $\varepsilon\sim\mathcal N(0,I)$, and $x$ is a training example
 \item Build $z_t$ directly using the closed-form noising equation
-\item Drops time-dependent ELBO weights: this is a reweighted objective
+\item Omits the noise-error weights $c_t$: an empirical choice that reweights the ELBO-derived objective
 \pause
 \item \uured{Ideal prediction:} $\mathbb E[\varepsilon\mid z_t,t]$.
 The input generally does not uniquely determine the particular sampled noise vector.
