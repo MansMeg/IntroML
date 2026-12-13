@@ -408,7 +408,7 @@ Generated text can be fluent yet false or unsupported.
 % Kaddour (2023): 2.8, Fig 7
 
 
-\begin{frame}{Hallucinations: Example}
+\begin{frame}{Hallucinations: A Historical Example}
 
 \begin{figure}[h]
 \centering
@@ -429,12 +429,12 @@ Generated text can be fluent yet false or unsupported.
 
 \end{frame}
 
-\begin{frame}{Hallucinations: Example}
+\begin{frame}{Rejecting a False Premise}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.99\textwidth]{fig/hall_gpt35}
-\caption{Hallucinations with GPT3.5 (from 2023-11-25)}
+\caption{GPT-3.5 correctly rejects the question's false premise (25 November 2023).}
 \end{figure}
 
 \end{frame}
@@ -444,17 +444,12 @@ Generated text can be fluent yet false or unsupported.
 \begin{itemize}
 \item Next-token pretraining optimizes text prediction, not factual verification.
 \item Later tuning can improve factuality, but does not guarantee correctness.
-\item Knowledge changes over time - pretraining takes a lot of time. %The parametric knowledge of LLMs is hard to be updated in a timely manner. Augmenting LLMs with external knowledge sources is a practical approach to tackling the issue. However, how to effectively update knowledge within LLMs remains an open research problem.
-\end{itemize}
+\item Parametric knowledge can be out of date; supplied context may be incomplete.
 \pause
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.99\textwidth]{fig/hall2_gpt35}
-\caption{Hallucinations with GPT3.5, trained up until january 2022 (from 2023-11-26)}
-\end{figure}
-\begin{itemize}
-\item What can be the cause for this hallucination?
+\item Accuracy-only evaluation can reward guessing rather than abstaining.
 \end{itemize}
+
+{\footnotesize OpenAI (2025), \href{https://openai.com/index/why-language-models-hallucinate/}{Why language models hallucinate}.}
 
 \end{frame}
 
@@ -491,7 +486,7 @@ Generated text can be fluent yet false or unsupported.
 \item The LLMs considered here use \uured{decoder-only} transformers.
 \item Causal self-attention; no encoder--decoder cross-attention.\pause
 \item Why autoregressive decoders? Why predict the next token?\pause
-\item Here, \uured{generative pre-trained transformer} (GPT) 2 is a running example.
+\item GPT-2 (2019), a \uured{generative pre-trained transformer}, is our historical worked example.
 \end{itemize}
 
 \end{frame}
@@ -1217,7 +1212,7 @@ A single tool call can be part of a fixed workflow.
 \begin{frame}{Prompt engineering}
 
 \begin{itemize}
-\item \uured{Prompt engineering}: \\Designing prompts to produce good results with \uured{in-context learning}
+\item \uured{Prompt engineering}: \\Designing instructions and input context to produce useful results.
 \item Prompts change contextual representations and next-token probabilities.
 \pause
 \item Four aspects of prompt design (Zhou et al., 2023):
