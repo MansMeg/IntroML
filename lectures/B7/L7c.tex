@@ -327,12 +327,14 @@ whole trajectory $z_{1:T}=(z_1,\ldots,z_T)$:
 \pause
 
 \begin{itemize}
+\item Our training target: maximize $\mathcal L(w;x)$
+\pause
 \item VAE: learn encoder $q_\phi(z\mid x)$ and decoder $p_\theta(x\mid z)$.
 \pause
 \item Diffusion: $q(z_{1:T}\mid x)$ is the \uured{fixed noising process}.
-\pause
-\item Learn only $w$, the reverse network's weights and biases, by maximizing the average ELBO over training images.
 \item No gradient through a learned encoder is needed.
+\pause
+\item Learn only $w$, the decoder $p(x\mid z,w)$ weights and biases, by maximizing the ELBO over training images.
 \end{itemize}
 
 {\footnotesize Bishop \& Bishop (2024), Eqs. 20.21--20.25.}
@@ -342,11 +344,13 @@ whole trajectory $z_{1:T}=(z_1,\ldots,z_T)$:
 %--------------------------------------------------------
 
 \begin{frame}
-\frametitle{Why Is the Conditional Known?}
+\frametitle{What we know: $q$}
 \small
 \setlength{\parskip}{1mm}
 
 During training, we know $x$ and the forward noising process.
+\pause
+
 For $t>1$, this gives two known Gaussians:
 \[
 \begin{aligned}
@@ -368,7 +372,7 @@ defines a Gaussian with analytically known mean and variance.
 \pause
 
 \begin{itemize}
-\item We know the \uured{distribution} of the previous state, rather than its exact value.
+\item We know the \uured{distribution} of the previous state ($q(z_{t-1}\mid z_t,x)$), rather than its exact value.
 \pause
 \item During generation, $x$ is unavailable. We use the learned reverse model $p(z_{t-1}\mid z_t,w)$.
 \end{itemize}
