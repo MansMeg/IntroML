@@ -256,7 +256,7 @@ q(z_T\mid x)=\mathcal N(\sqrt{\alpha_T}x,(1-\alpha_T)I)
 \end{figure}
 
 \begin{itemize}
-\item Goal: reverse the noise process
+\item \uured{Goal}: reverse the noise process
 \[
 q(z_{t-1} \mid z_t)
 \]
@@ -318,7 +318,7 @@ p(z_{t-1} \mid z_t, w) =
 \frametitle{Why Train with an ELBO?}
 \setlength{\parskip}{1.5mm}
 
-Goal: maximize the observed-data log-likelihood $\log p(x\mid w)$.
+\uured{Goal}: maximize the observed-data log-likelihood $\log p(x\mid w)$.
 \[
 p(x\mid w)
 =\int p(x,z_{1:T}\mid w)\,dz_{1:T}.
@@ -619,8 +619,8 @@ c_t=\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}.
 
 \begin{itemize}
 \item The KL penalties become weighted errors in the predicted noise. $C_t^{(2)}$ is independent of $w$.
-\pause
-\item At $t=1$, minimizing $-\log p(x\mid z_1,w)$ also gives a weighted squared noise error.
+%\pause
+%\item At $t=1$, minimizing $-\log p(x\mid z_1,w)$ also gives a weighted squared noise error.
 \end{itemize}
 
 {\footnotesize Bishop \& Bishop (2024), Eqs. 20.37 and 20.39.}
@@ -644,10 +644,10 @@ J_{\mathrm{simple}}(w)=
 \begin{itemize}
 \item $t\sim\mathrm{Uniform}\{1,\ldots,T\}$, $\varepsilon\sim\mathcal N(0,I)$, and $x$ is a training example
 \item Build $z_t$ directly using the closed-form noising equation
-\item Omits the noise-error weights $c_t$: an empirical choice that reweights the ELBO-derived objective
-\pause
-\item \uured{Ideal prediction:} $\mathbb E[\varepsilon\mid z_t,t]$.
-The input generally does not uniquely determine the particular sampled noise vector.
+\item Omits the noise-error weights $c_t$%: an empirical choice that reweights the ELBO-derived objective
+%\pause
+%\item \uured{Ideal prediction:} $\mathbb E[\varepsilon\mid z_t,t]$.
+%The input generally does not uniquely determine the particular sampled noise vector.
 \end{itemize}
 
 {\footnotesize Bishop \& Bishop (2024), Eq. 20.40, as an expected loss to minimize.}
@@ -728,15 +728,15 @@ Basic VAE vs. pixel-space denoising diffusion model (DDPM):
 Encoder & Learned & Fixed noising \\
 Latent dim. & Often low & Image-sized \\
 Decoder & One pass & Many steps \\
-Training & ELBO & Reweighted ELBO \\
+Training & ELBO & (Reweighted) ELBO \\
 Sampling & Usually fast & Usually slower \\
 \hline
 \end{tabular}
 \end{center}
-\begin{itemize}
-\item This comparison describes the basic models; variants differ
-\item Latent diffusion combines a learned autoencoder with diffusion in its latent space
-\end{itemize}
+%\begin{itemize}
+%\item This comparison describes the basic models; variants differ
+%\item Latent diffusion combines a learned autoencoder with diffusion in its latent space
+%\end{itemize}
 
 \end{frame}
 
@@ -760,7 +760,7 @@ Sampling & Usually fast & Usually slower \\
     \item Generate images given text
     \item Generate images given class labels
 \end{itemize}
-\item Goal: model $p(x \mid c)$, where $c$ is conditioning information
+\item \uured{Goal}: model $p(x \mid c)$, where $c$ is conditioning information
 \end{itemize}
 
 \end{frame}
