@@ -713,8 +713,20 @@ Probability & $0.6$ & $0.3$ & $0.1$
 
 
 \begin{frame}{Pretraining task/Loss}
+\setlength{\parskip}{1mm}
 
 Recall from L5: models predict tokens, which need not be whole words.
+
+{\small
+\begin{itemize}
+\item \uured{BPE} (GPT): reuse merges learned from frequent adjacent pairs.
+\item \uured{WordPiece} (BERT): take the longest matching subword.
+\item \uured{Unigram} (T5): choose the most probable sequence of pieces.
+\end{itemize}
+}
+A fixed tokenizer maps text to token IDs $x_1,\ldots,x_n$.
+% Sources: https://huggingface.co/docs/transformers/tokenizer_summary
+% and https://huggingface.co/learn/llm-course/chapter6/6
 
 \begin{itemize}
 \item Autoregressive language modeling minimizes the negative log-likelihood:
