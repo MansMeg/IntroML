@@ -178,8 +178,9 @@ z_t = \sqrt{1 - \beta_t} z_{t-1} + \sqrt{\beta_t}\,\varepsilon_t,
 \]
 
 \begin{itemize}
-\item $0<\beta_t<1$ controls the per-step noise level
-\item The contribution of the original signal shrinks as $t$ grows
+\item $0<\beta_t<1$: variance of fresh noise added in this step
+\item Larger $\beta_t$: more noise and less of $z_{t-1}$ retained
+\item The original signal contribution decreases through the chain
 \item Defines a Markov chain
 \end{itemize}
 
@@ -216,8 +217,9 @@ z_t = \sqrt{\alpha_t} x + \sqrt{1-\alpha_t}\,\varepsilon,
 
 \begin{itemize}
 \item $\alpha_t = \prod_{\tau=1}^t (1 - \beta_\tau)$
-\item Allows direct sampling of $z_t$ from $x$
-\item Very important for training
+\item $\sqrt{\alpha_t}$ scales the original image. $1-\alpha_t$ is the accumulated noise variance
+\item As $t$ grows, $\alpha_t$ decreases: less signal, more noise
+\item Sample $z_t$ directly from $x$ for training, without intermediate steps
 \end{itemize}
 
 \end{frame}
@@ -273,14 +275,14 @@ q(z_{t-1} \mid z_t)
 We model:
 \[
 p(z_{t-1} \mid z_t, w) =
-\mathcal{N}(\mu(z_t, w, t), \beta_t I)
+\mathcal{N}(\mu_t(z_t,w), \beta_t I)
 \]
 
 \begin{itemize}
 \item $w$: all trainable network parameters (weights and biases)
-\item Network predicts the mean $\mu(z_t,w,t)$
+\item Network predicts the mean $\mu_t(z_t,w)$
 \item Variance often fixed
-\item Decoder shared across all steps
+\item $t$ denotes the timestep. All steps share the same parameters $w$
 \end{itemize}
 
 \end{frame}
@@ -296,7 +298,7 @@ p(z_{t-1} \mid z_t, w) =
 \begin{itemize}
     \item Sample $z_{t-1} \sim p(z_{t-1} \mid z_t,w)$
 \end{itemize}
-\item Return $x=\mu(z_1,w,1)$: no noise is added at the final step
+\item Return $x=\mu_1(z_1,w)$: no noise is added at the final step
 \end{enumerate}
 
 \end{frame}
@@ -311,6 +313,30 @@ p(z_{t-1} \mid z_t, w) =
 %========================================================
 \subsection{Training}
 %========================================================
+
+\begin{frame}
+\frametitle{Why Train with an ELBO?}
+\setlength{\parskip}{1.5mm}
+
+Goal: maximize the observed-data log-likelihood $\log p(x\mid w)$.
+\[
+p(x\mid w)
+=\int p(x,z_{1:T}\mid w)\,dz_{1:T}.
+\]
+\pause
+
+\begin{itemize}
+\item This integral covers all possible latent trajectories $z_1,\ldots,z_T$.
+\item The nonlinear reverse network makes exact evaluation intractable.
+\pause
+\item Use a lower bound (ELBO) whose gradient we can estimate efficiently using the known forward process.
+\end{itemize}
+
+{\footnotesize Bishop \& Bishop (2024), Eq. 20.20 and Sec. 20.2.2.}
+
+\end{frame}
+
+%--------------------------------------------------------
 
 \begin{frame}
 \frametitle{Diffusion Training: The ELBO}
@@ -409,14 +435,14 @@ Recall $\alpha_t=\prod_{\tau=1}^{t}(1-\beta_\tau)$.
 \end{frame}
 
 %--------------------------------------------------------
-\begin{frame}{Wrapping it up}
+\begin{frame}{Known $q$, Learned $p$}
 
 \begin{itemize}
 \item We know the \uured{distribution} of the previous state, $q(z_{t-1}\mid z_t,x)$, rather than its exact value.
 \pause
 \item During generation, $x$ is unavailable. We use the learned reverse model $p(z_{t-1}\mid z_t,w)$.
 \pause
-\item \uured{Training:} the KL penalty compares this known mean $m_t(x,z_t)$ from $q(z_{t-1}\mid z_t,x)$ with the learned reverse mean $\mu(z_t,w,t)$ from $p(z_{t-1}\mid z_t,w)$.
+\item \uured{Training:} the KL penalty compares this known mean $m_t(x,z_t)$ from $q(z_{t-1}\mid z_t,x)$ with the learned reverse mean $\mu_t(z_t,w)$ from $p(z_{t-1}\mid z_t,w)$.
 \end{itemize}
 
 {\footnotesize Bishop \& Bishop (2024), Eqs. 20.18 and 20.33.}
@@ -436,7 +462,7 @@ For one training image $x$, rewrite the ELBO as
 &-\sum_{t=2}^{T}\mathbb E_{q(z_t\mid x)}\!\left[
 D_{\mathrm{KL}}\!\left(q(z_{t-1}\mid z_t,x)\,\|\,p(z_{t-1}\mid z_t,w)\right)
 \right]\\
-&+C(x).
+&+C^{(1)}(x).
 \end{aligned}
 \]
 \pause
@@ -445,7 +471,7 @@ D_{\mathrm{KL}}\!\left(q(z_{t-1}\mid z_t,x)\,\|\,p(z_{t-1}\mid z_t,w)\right)
 \item \uured{Reconstruction reward:} high probability for $x$ in the final reverse step.
 \pause
 \item \uured{KL penalties:} mismatch between each known conditional $q(z_{t-1}\mid z_t,x)$ and the learned reverse model $p(z_{t-1}\mid z_t,w)$.
-\item $C(x)$ is independent of $w$ because the forward process and prior are fixed.
+\item $C^{(1)}(x)$ is independent of $w$ because the forward process and prior are fixed.
 \end{itemize}
 \pause
 
@@ -468,10 +494,11 @@ squared errors between the means:
 \[
 \begin{aligned}
 &D_{\mathrm{KL}}\!\left(q(z_{t-1}\mid z_t,x)\,\|\,p(z_{t-1}\mid z_t,w)\right)\\
-&\qquad=\frac{1}{2\beta_t}\|m_t(x,z_t)-\mu(z_t,w,t)\|^2+C_t.
+&\qquad=\frac{1}{2\beta_t}\|m_t(x,z_t)-\mu_t(z_t,w)\|^2+C_t^{(2)}.
 \end{aligned}
 \]
-$C_t$ is independent of $w$: training penalizes errors in the learned mean.
+Like $C^{(1)}(x)$, $C_t^{(2)}$ is independent of $w$.
+Training penalizes errors in the learned mean.
 
 {\footnotesize Bishop \& Bishop (2024), Eq. 20.33.}
 
@@ -545,12 +572,12 @@ m_t(x,z_t)=\frac{1}{\sqrt{1-\beta_t}}
 
 Replace the known noise by its network prediction to define the learned mean:
 \[
-\mu(z_t,w,t)=\frac{1}{\sqrt{1-\beta_t}}
+\mu_t(z_t,w)=\frac{1}{\sqrt{1-\beta_t}}
 \left[z_t-\frac{\beta_t}{\sqrt{1-\alpha_t}}g(z_t,w,t)\right].
 \]
 \pause
 
-Train $g$. The formula determines the reverse mean $\mu$.
+Train $g$. The formula determines the reverse mean $\mu_t$.
 
 {\footnotesize Bishop \& Bishop (2024), Eqs. 20.35--20.36.}
 
@@ -567,7 +594,7 @@ For $t>1$, substitute the two mean formulas into Eq. 20.33:
 \[
 \begin{aligned}
 &D_{\mathrm{KL}}\!\left(q(z_{t-1}\mid z_t,x)\,\|\,p(z_{t-1}\mid z_t,w)\right)\\
-&\qquad=c_t\|\varepsilon-g(z_t,w,t)\|^2+C_t,
+&\qquad=c_t\|\varepsilon-g(z_t,w,t)\|^2+C_t^{(2)},
 \end{aligned}
 \]
 where
@@ -577,7 +604,7 @@ c_t=\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}.
 \pause
 
 \begin{itemize}
-\item The KL penalties become weighted errors in the predicted noise. $C_t$ is independent of $w$.
+\item The KL penalties become weighted errors in the predicted noise. $C_t^{(2)}$ is independent of $w$.
 \pause
 \item At $t=1$, minimizing $-\log p(x\mid z_1,w)$ also gives a weighted squared noise error.
 \end{itemize}
@@ -604,6 +631,9 @@ J_{\mathrm{simple}}(w)=
 \item $t\sim\mathrm{Uniform}\{1,\ldots,T\}$, $\varepsilon\sim\mathcal N(0,I)$, and $x$ is a training example
 \item Build $z_t$ directly using the closed-form noising equation
 \item Drops time-dependent ELBO weights: this is a reweighted objective
+\pause
+\item \uured{Ideal prediction:} $\mathbb E[\varepsilon\mid z_t,t]$.
+The input generally does not uniquely determine the particular sampled noise vector.
 \end{itemize}
 
 {\footnotesize Bishop \& Bishop (2024), Eq. 20.40, as an expected loss to minimize.}
@@ -663,7 +693,7 @@ without simulating a full chain.
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.95\textwidth]{fig/Algo_20_2_generation.png}
-\caption{Algorithm 20.2 from Bishop \& Bishop (2024). In the final line, evaluate $g$ at $t=1$.}
+\caption{Bishop \& Bishop (2024), Algorithm 20.2. The book's $\mu(z_t,w,t)$ is our $\mu_t(z_t,w)$. The final call uses $t=1$.}
 \end{figure}
 
 \end{frame}
