@@ -519,7 +519,7 @@ z_t=\sqrt{\alpha_t}x+\sqrt{1-\alpha_t}\,\varepsilon,
 
 Train a neural network to predict that noise:
 \[
-\widehat\varepsilon=g(z_t,w,t).
+\widehat\varepsilon=g_t(z_t,w).
 \]
 
 \begin{itemize}
@@ -546,7 +546,7 @@ Train a neural network to predict that noise:
 \pause
 \item A noise prediction also gives a clean-image estimate:
 \[
-\widehat x=\frac{z_t-\sqrt{1-\alpha_t}\,g(z_t,w,t)}{\sqrt{\alpha_t}}.
+\widehat x=\frac{z_t-\sqrt{1-\alpha_t}\,g_t(z_t,w)}{\sqrt{\alpha_t}}.
 \]
 \pause
 \item Predicting noise is a useful parameterization of denoising. Ho et al. (2020) found improved sample quality.
@@ -573,11 +573,11 @@ m_t(x,z_t)=\frac{1}{\sqrt{1-\beta_t}}
 Replace the known noise by its network prediction to define the learned mean:
 \[
 \mu_t(z_t,w)=\frac{1}{\sqrt{1-\beta_t}}
-\left[z_t-\frac{\beta_t}{\sqrt{1-\alpha_t}}g(z_t,w,t)\right].
+\left[z_t-\frac{\beta_t}{\sqrt{1-\alpha_t}}g_t(z_t,w)\right].
 \]
 \pause
 
-Train $g$. The formula determines the reverse mean $\mu_t$.
+Train $g_t$ with shared parameters $w$. The formula determines the reverse mean $\mu_t$.
 
 {\footnotesize Bishop \& Bishop (2024), Eqs. 20.35--20.36.}
 
@@ -594,7 +594,7 @@ For $t>1$, substitute the two mean formulas into Eq. 20.33:
 \[
 \begin{aligned}
 &D_{\mathrm{KL}}\!\left(q(z_{t-1}\mid z_t,x)\,\|\,p(z_{t-1}\mid z_t,w)\right)\\
-&\qquad=c_t\|\varepsilon-g(z_t,w,t)\|^2+C_t^{(2)},
+&\qquad=c_t\|\varepsilon-g_t(z_t,w)\|^2+C_t^{(2)},
 \end{aligned}
 \]
 where
@@ -623,7 +623,7 @@ A common simplified loss to minimize:
 J_{\mathrm{simple}}(w)=
 \mathbb{E}_{x,t,\varepsilon}
 \left[
-\| \varepsilon - g(z_t, w, t) \|^2
+\| \varepsilon - g_t(z_t,w) \|^2
 \right]
 \]
 
@@ -658,8 +658,8 @@ $\varepsilon\sim\mathcal N(0,I)$.
 z_t=\sqrt{\alpha_t}x+\sqrt{1-\alpha_t}\,\varepsilon.
 \]
 \pause
-\item Predict $g(z_t,w,t)$ and compute
-$\ell(w)=\|\varepsilon-g(z_t,w,t)\|^2$.
+\item Predict $g_t(z_t,w)$ and compute
+$\ell(w)=\|\varepsilon-g_t(z_t,w)\|^2$.
 \end{enumerate}
 \pause
 Average the losses, backpropagate, and update $w$ with an optimizer.
@@ -680,7 +680,7 @@ without simulating a full chain.
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.95\textwidth]{fig/Algo_20_1_training.png}
-\caption{Algorithm 20.1 from Bishop \& Bishop (2024). Its loss $\mathcal L$ corresponds to our $\ell$.}
+\caption{Bishop \& Bishop (2024), Algorithm 20.1. Here $g(z_t,w,t)=g_t(z_t,w)$, and the source loss $\mathcal L$ is our $\ell$.}
 \end{figure}
 
 \end{frame}
@@ -693,7 +693,7 @@ without simulating a full chain.
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.95\textwidth]{fig/Algo_20_2_generation.png}
-\caption{Bishop \& Bishop (2024), Algorithm 20.2. The book's $\mu(z_t,w,t)$ is our $\mu_t(z_t,w)$. The final call uses $t=1$.}
+\caption{Bishop \& Bishop (2024), Algorithm 20.2. We write $\mu_t,g_t$ for the book's $\mu,g$, with $t$ as subscript. The final call uses $t=1$.}
 \end{figure}
 
 \end{frame}
@@ -780,7 +780,7 @@ p(z_{t-1} \mid z_t, c)
 \item Conditioning information is provided to the neural network
 \item Noise prediction network becomes:
 \[
-g(z_t, w, t, c)
+g_t(z_t,w,c)
 \]
 \item Intuition:
 \begin{itemize}
