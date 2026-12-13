@@ -235,7 +235,7 @@ The examples specify the labels in the prompt; the model weights stay fixed.
 y \mid I, (x_1, y_1), \ldots, (x_k, y_k), x_{k+1}
 \right).
 \]
-where $I$ are the general instructions and $\theta$ are fixed pre-trained parameters.
+Here $I$ denotes instructions and $\theta$ the model parameters, held fixed during ICL.
 
 \end{itemize}
 
@@ -357,14 +357,16 @@ Generated text can be fluent yet false or unsupported.
 \end{frame}
 
 
-\begin{frame}{Hallucinations: What is it?}
+\begin{frame}{Hallucinations: Source-Based Examples}
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.99\textwidth]{fig/zhou_2023_fig14}
-\caption{Hallucinations (Zhao et al., 2023, Figure 14)}
-\end{figure}
+\uured{Source:} The fictitious report gives revenue of $100$ million in 2026 and no explanation for its growth.
 
+\begin{itemize}
+\item \uured{Intrinsic hallucination:} ``Revenue was $80$ million in 2026.''\\
+This contradicts the source.
+\item \uured{Extrinsic hallucination:} ``Growth came from a new marketing campaign.''\\
+The source provides no evidence for this claim.
+\end{itemize}
 
 \end{frame}
 
@@ -548,6 +550,8 @@ Lower temperature reduces randomness. It does not verify facts.
 }
 \end{figure}
 
+\only<4>{\footnotesize Before softmax, divide the shown scores by $4$ to obtain the displayed weights (rounded). Standard attention divides by $\sqrt{d_k}$, where $d_k$ is the key dimension.}
+
 \end{frame}
 
 
@@ -613,7 +617,7 @@ P_\theta\!\left( X_i = x_i \mid X_{< i} = x_{< i} \right).
 \item[greedy] $x_i = \arg\max_x p_\theta(x|x_{<i})$
 \item[sampling] $x_i \sim p_\theta(x|x_{<i})$
 \end{description}
-\item During training, predictions at all positions can be computed in parallel using the true preceding tokens. Generation proceeds token by token.
+\item During next-token training on known sequences (teacher forcing), predictions at all positions can be computed in parallel. Generation proceeds token by token.
 \end{itemize}
 
 \end{frame}
@@ -823,8 +827,8 @@ A fixed tokenizer maps text to token IDs $x_1,\ldots,x_n$.
 \pause
 \item Key aspects for instruction data:
 \begin{itemize}
-\item Scaling, more data is better (to a point) % - a large number of instances, but the effect is descreasing
-\item Diversity and quality of instructions more important than the number of instances
+\item Quantity, quality and task coverage all matter.
+\item Adding similar examples alone may provide limited benefit.
 %\item Including things to (1) avoid, (2) reasons, and (3) suggestions may have a negligible or adverse effect
 \end{itemize}
 \end{itemize}
@@ -975,10 +979,40 @@ Alignment choices can encode values. What values do model responses reflect?
 \section{Use}
 \frame{\sectionpage}
 
+\subsection{Context engineering}
+
+\begin{frame}{Context and Memory}
+
+\begin{itemize}
+\item \uured{Context}: instructions, examples, conversation history, retrieved documents and tool results available for the current prediction.
+\pause
+\item A larger context window holds more information, but does not guarantee reliable use of it. Retrieval and concise memory can help focus the context.
+\pause
+\item \uured{Stored memory}: the application saves information across sessions and retrieves it into later context.
+\pause
+\item Saving and retrieving memory changes the context while model weights stay fixed. Fine-tuning updates the weights.
+\end{itemize}
+
+{\footnotesize Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
+
+\end{frame}
+
+\begin{frame}{Context Engineering Is Iterative}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig/anthropic_2025_context_engineering.png}
+\caption{\footnotesize Anthropic (29 September 2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
+\end{figure}
+
+Context engineering selects and maintains the information supplied at each model call.
+
+\end{frame}
+
 \begin{frame}{Retrieval-Augmented Generation (RAG)}
 
 \begin{itemize}
-\item Retrieval-Augmented Generation (RAG) combines:
+\item A simple RAG pipeline combines:
 \begin{itemize}
 \item a \emph{retrieval model} (search over external data)
 \item a \emph{generation model} (LLM)
@@ -1108,33 +1142,7 @@ Prompt engineering designs instructions, examples and context.
 \end{frame}
 
 
-\begin{frame}{Context and Memory}
 
-\begin{itemize}
-\item \uured{Context}: instructions, examples, conversation history, retrieved documents and tool results available for the current prediction.
-\pause
-\item A larger context window holds more information, but does not guarantee reliable use of it. Retrieval and concise memory can help focus the context.
-\pause
-\item \uured{Stored memory}: the application saves information across sessions and retrieves it into later context.
-\pause
-\item Saving and retrieving memory changes the context while model weights stay fixed. Fine-tuning updates the weights.
-\end{itemize}
-
-{\footnotesize Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
-
-\end{frame}
-
-\begin{frame}{Context Engineering Is Iterative}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\textwidth]{fig/anthropic_2025_context_engineering.png}
-\caption{\footnotesize Anthropic (29 September 2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
-\end{figure}
-
-Before each model call, select the relevant instructions, examples, history and tool results.
-
-\end{frame}
 
 \begin{frame}{Selecting Models, Prompts and Systems}
 \setlength{\parskip}{1.5mm}
