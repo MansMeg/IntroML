@@ -1236,26 +1236,107 @@ A single tool call can be part of a fixed workflow.
 \end{frame}
 
 
-\begin{frame}{How to prompt: Design Principles}
+\begin{frame}{Context and Memory}
 
-% \item See Zhou et al. (2023), Table 14.
 \begin{itemize}
-\item \uured{Express your goal clearly}, e.g. make the prompt self-contained (avoid ambiguous pronouns like they, it etc)
+\item \uured{Context}: instructions, examples, conversation history, retrieved documents and tool results available for the current prediction.
 \pause
-\item \uured{Decompose into detailed, easy-to-solve sub-tasks}, e.g. "Check if the above solution is correct"
-\item \uured{Provide few-shot examples/demonstrations}
-\item \uured{Use clear formats}, e.g. quotation marks to separate examples
+\item A larger context window holds more information. Retrieval selects relevant evidence; both can be useful together.
+\pause
+\item \uured{Stored memory}: the application saves information across sessions and retrieves it into later context.
+\pause
+\item Saving and retrieving memory changes the context while model weights stay fixed. Fine-tuning updates the weights.
 \end{itemize}
+
+{\footnotesize Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
 
 \end{frame}
 
-\begin{frame}{Evaluating prompts}
+\begin{frame}{Context Engineering Is Iterative}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig/anthropic_2025_context_engineering.png}
+\caption{\footnotesize Anthropic (29 September 2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
+\end{figure}
+
+Before each model call, select the relevant instructions, examples, history and tool results.
+
+\end{frame}
+
+\begin{frame}{How to prompt: Design Principles}
+\setlength{\parskip}{1mm}
+
+% \item See Zhou et al. (2023), Table 14.
+\begin{itemize}
+\item \uured{State the goal and essential constraints clearly.}
+\pause
+\item \uured{Break complex work into checkable steps.}
+\item \uured{Use a small, diverse set of representative examples:}
+\begin{itemize}
+\item Complete report: ``Revenue grew by $25\%$ ($80$ to $100$ million).''
+\item Missing information: ``The prior-year figure is missing.''
+\item Ambiguous request: ``Do you mean revenue or profit?''
+\end{itemize}
+\item \uured{Separate instructions and examples clearly.}
+\end{itemize}
+
+{\footnotesize Guidance: Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
+
+\end{frame}
+
+\begin{frame}{Selecting Prompts and Systems}
+\setlength{\parskip}{1.5mm}
 \begin{enumerate}
 \item Choose a metric and separate demonstration, validation and test examples.
-\item Compare prompts on validation cases, keeping the model and decoding settings fixed.
-\item Freeze the prompt and demonstrations, then evaluate on the untouched test set.
+\item Compare alternatives on validation cases. Record the model, prompt, decoding settings, tools and reasoning budget.
+\item Freeze the chosen configuration, then evaluate on the untouched test set.
 \end{enumerate}
-Choosing a prompt is model selection, even with fixed model weights.
+Choosing a prompt or system configuration is model selection, even with fixed model weights.
+\pause
+
+\uured{``Do the simplest thing that works.''}
+Add retrieval, tools or an agent loop only when needed, and validate the benefit.
+
+{\footnotesize Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
+
+\end{frame}
+
+\begin{frame}{Evaluating the Whole System}
+
+\begin{itemize}
+\item \uured{Answer quality}: correctness, source support and appropriate abstention when evidence is missing.
+\pause
+\item \uured{Task success}: goal completion and correct tool use.
+\pause
+\item \uured{Reliability}: repeat representative cases and record failures.
+\pause
+\item \uured{Resources}: response time, token usage and tool costs.
+\end{itemize}
+
+Fluent answers alone do not establish that the system works.
+
+\end{frame}
+
+\begin{frame}{Pair Discussion: A New Report}
+\setlength{\parskip}{1mm}
+
+An assistant must find a newly published company report and calculate the percentage change in revenue.
+The report is absent from both its training data and the prompt.
+
+\uured{Pairs, 1--2 minutes:}
+\begin{itemize}
+\item What should retrieval and a calculation tool each do?
+\item Is a model weight update needed?
+\end{itemize}
+\pause
+\uured{Answer:}
+\begin{itemize}
+\item Retrieve the report and relevant figures, checking years and units.
+\item Calculate $100\,(\text{new}-\text{old})/\text{old}$ and cite the source figures.
+\item No weight update is needed: new evidence enters through context, and the tool performs the calculation.
+\end{itemize}
+
 \end{frame}
 
 % TODO: Add See Zhou et al. (2023), Table 14.
