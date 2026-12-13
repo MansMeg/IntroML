@@ -58,10 +58,12 @@
       \item generative and \uured{autoregressive}:
       \\predicting a token at a time, based on previous \uured{context}
       \pause
-      \item having some ability to achieve \uured{general-purpose language "understanding"}
+      \item having ability to achieve \uured{general-purpose language "understanding"}
 %      \item \uured{"emergent"} abilities to solve other more complex tasks, such as few-shot learning and \uured{in-context learning}, though this term "emergent" is debated.
       \pause
       \item pre-trained on very large data
+      \pause
+      \item post-trained to be used for specific tasks
   \end{itemize}
   \item Large Language Models (LLM) are commonly:
   \begin{itemize}
@@ -97,7 +99,7 @@
   \item Both BERT and these LLMs are \uured{pre-trained language models} (PLMs).\pause
   \item BERT: bidirectional encoder trained to predict masked tokens.\pause
   \item Decoder-only LLMs: predict next tokens and generate text.\pause
-  \item Prompts can include instructions and examples for in-context learning.
+  \item Prompts can include instructions and examples for \uured{in-context learning}.\pause
   \item Encoder models such as BERT remain useful for tasks such as classification.
 \end{itemize}
 
@@ -195,7 +197,7 @@ Live demonstration: record the model, date, reasoning setting and tool access.
 \subsection{In-context learning (ICL)}
 
 \begin{frame}{In-context learning: A concrete example}
-Prompt: Use the examples to label the new review.
+\uured{Prompt}: Use the examples to label the new review.
 \begin{center}
 \begin{tabular}{ll}
 \textbf{Review} & \textbf{Label}\\
@@ -223,7 +225,7 @@ The examples specify the labels in the prompt; the model weights stay fixed.
 \pause
 \item We demonstrate what to do with a \uured{few examples}
 \pause
-\item The model ‘learns’ what to do \uured{in context}.
+\item The model ‘learns’ what to do \uured{in context}, i.e. using \uured{attention} to previous tokens.
 \pause
 \item We "prompt" LLMs for utilization
 \item Let data be
@@ -290,6 +292,7 @@ The preceding prompt uses labels \texttt{dax} and \texttt{wug}. You replace them
 
 
 
+\subsection{Chain of thought}
 
 \begin{frame}{Chain of thought (CoT) prompting}
 
@@ -316,7 +319,7 @@ CoT prompting includes intermediate reasoning steps in examples or generated ans
 \item These models still generate tokens autoregressively, including intermediate reasoning before the final answer.
 \end{itemize}
 
-{\footnotesize DeepSeek-AI et al. (2025), \href{https://arxiv.org/abs/2501.12948}{DeepSeek-R1}.}
+%{\footnotesize DeepSeek-AI et al. (2025), \href{https://arxiv.org/abs/2501.12948}{DeepSeek-R1}.}
 
 \end{frame}
 
@@ -332,8 +335,8 @@ CoT prompting includes intermediate reasoning steps in examples or generated ans
 \item A generated explanation need not faithfully describe everything that influenced the answer.
 \end{itemize}
 
-{\footnotesize Yang et al. (2025), \href{https://arxiv.org/abs/2505.09388}{Qwen3};
-Anthropic (2025), \href{https://www.anthropic.com/research/reasoning-models-dont-say-think}{CoT faithfulness}.}
+% {\footnotesize Yang et al. (2025), \href{https://arxiv.org/abs/2505.09388}{Qwen3};
+% Anthropic (2025), \href{https://www.anthropic.com/research/reasoning-models-dont-say-think}{CoT faithfulness}.}
 
 \end{frame}
 
@@ -342,15 +345,17 @@ Anthropic (2025), \href{https://www.anthropic.com/research/reasoning-models-dont
 \begin{frame}{Hallucinations: What is it?}
 % What is it?
 Generated text can be fluent yet false or unsupported.
-
+\pause
 \begin{itemize}
 \item LLMs can generate \uured{hallucinations} that
 \begin{itemize}
 \item contradict the source content (intrinsic hallucination)
 \item cannot be verified by the available source (extrinsic hallucination)
 \end{itemize}
+\pause
 \item Unsupported information is not necessarily false.
-\item This can be a major problem.
+% \item Hallucinations can be a major problem.
+% TODO: Change this reference  to Open AIs report on hallucinations
 \item See Huang et al (2023) for a survey on hallucination %https://arxiv.org/pdf/2311.05232.pdf
 \end{itemize}
 
@@ -486,7 +491,7 @@ Lower temperature reduces randomness. It does not verify facts.
 
 \begin{itemize}
 \item The LLMs considered here use \uured{decoder-only} transformers.
-\item Causal self-attention; no encoder--decoder cross-attention.\pause
+\item \uured{Causal self-attention}; no encoder--decoder cross-attention.\pause
 \item Why autoregressive decoders? Why predict the next token?\pause
 \item GPT-2 (2019), a \uured{generative pre-trained transformer}, is our historical worked example.
 \end{itemize}
@@ -601,7 +606,7 @@ Generate a token, append it to the context, and repeat.
 
 %\end{frame}
 
-
+\subsection{Decoding}
 \begin{frame}{Decoding (token generation)}
 
 \begin{itemize}
@@ -750,6 +755,7 @@ Recall from L5: models predict tokens, which need not be whole words.
 \item \uured{Unigram} (T5): choose the most probable sequence of pieces.
 \end{itemize}
 }
+\pause
 A fixed tokenizer maps text to token IDs $x_1,\ldots,x_n$.
 % Sources: https://huggingface.co/docs/transformers/tokenizer_summary
 % and https://huggingface.co/learn/llm-course/chapter6/6
@@ -762,6 +768,18 @@ A fixed tokenizer maps text to token IDs $x_1,\ldots,x_n$.
 - \sum_{i=1}^{n}
 \log p_\theta\!\left( x_i \mid x_{< i} \right).
 \]
+\end{itemize}
+
+
+\end{frame}
+
+
+
+\begin{frame}{Why next-token prediction?}
+\setlength{\parskip}{1mm}
+
+% TODO: Elaborate on this slide. Why is this relevant to do?
+\begin{itemize}
 \item Why can next-token prediction produce useful capabilities?\pause
 \begin{itemize}
 \item Prediction can teach useful representations of language, facts and relationships.
@@ -797,7 +815,8 @@ A fixed tokenizer maps text to token IDs $x_1,\ldots,x_n$.
 \pause
 \item \uured{Alignment}: encourage helpful, honest and safe behaviour.
 \pause
-\item Post-training can also improve task capabilities, e.g. solving mathematical and coding problems.
+\item \uured{Improve task capabilities}: e.g. solving mathematical and coding problems.
+\pause
 \item Training examples can include multi-turn conversations, tool requests and tool results. The application executes tools during use.
 % Example: gpt-oss Model Card (2025), Section 2.5.3, Agentic Tool Use.
 \end{itemize}
@@ -993,6 +1012,8 @@ Alignment choices can encode values. What values do model responses reflect?
 \item Saving and retrieving memory changes the context while model weights stay fixed. Fine-tuning updates the weights.
 \end{itemize}
 
+% TODO: Add/describe Context rot in this slide.
+
 {\footnotesize Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}.}
 
 \end{frame}
@@ -1019,6 +1040,7 @@ Context engineering selects and maintains the information supplied at each model
 \end{itemize}
 \pause
 \item \uured{Goal}: improve factuality and reduce hallucinations.
+\pause
 \item Instead of relying only on parametric memory (weights),
 the model conditions on \uured{retrieved documents}.
 \end{itemize}
@@ -1026,13 +1048,14 @@ the model conditions on \uured{retrieved documents}.
 \begin{center}
 Query $\rightarrow$ Retriever $\rightarrow$ Documents $\rightarrow$ LLM $\rightarrow$ Output
 \end{center}
-
+\pause
 \begin{itemize}
 \item External data can be:
 \begin{itemize}
 \item databases, document collections, PDFs
 \item knowledge bases, APIs, logs, Wikipedia
 \end{itemize}
+\pause
 \item The external knowledge source can be updated \uured{without retraining} the LLM.
 \item An agent can inspect the evidence, identify gaps and retrieve again before answering.
 \end{itemize}
@@ -1040,31 +1063,31 @@ Query $\rightarrow$ Retriever $\rightarrow$ Documents $\rightarrow$ LLM $\righta
 \end{frame}
 
 
-\begin{frame}{RAG: Pipeline and Probabilistic View}
+%\begin{frame}{RAG: Pipeline and Probabilistic View}
 
-\begin{itemize}
-\item For query $q$, retriever $R$ returns $D_q=R(q)$. The LLM generates:
-\[
-y \sim p_\theta(y \mid q, D_q).
-\]
-\pause
-\item One probabilistic model instead samples document sets:
-\[
-D_q = \{d_1, \dots, d_k\} \sim p_\phi(D \mid q).
-\]
-\pause
-\item In this latent-retrieval model, marginalizing gives:
-\[
-p_{\theta,\phi}(y \mid q) = \sum_{D} p_\theta(y \mid q, D)\, p_\phi(D \mid q).
-\]
-\end{itemize}
+%\begin{itemize}
+%\item For query $q$, retriever $R$ returns $D_q=R(q)$. The LLM generates:
+%\[
+%y \sim p_\theta(y \mid q, D_q).
+%\]
+%\pause
+%\item One probabilistic model instead samples document sets:
+%\[
+%D_q = \{d_1, \dots, d_k\} \sim p_\phi(D \mid q).
+%\]
+%\pause
+%\item In this latent-retrieval model, marginalizing gives:
+%\[
+%p_{\theta,\phi}(y \mid q) = \sum_{D} p_\theta(y \mid q, D)\, p_\phi(D \mid q).
+%\]
+%\end{itemize}
 
-\begin{itemize}
-\item Many applications condition on retrieved results without sampling or marginalizing over document sets.
-\item Retrieval can use keyword, vector or hybrid search.
-\end{itemize}
+%\begin{itemize}
+%\item Many applications condition on retrieved results without sampling or marginalizing over document sets.
+%\item Retrieval can use keyword, vector or hybrid search.
+%\end{itemize}
 
-\end{frame}
+%\end{frame}
 
 
 \begin{frame}{Tool Use: The Interaction Loop}
@@ -1123,14 +1146,19 @@ Prompt engineering designs instructions, examples and context.
 \item \uured{State the goal, constraints and how to check success.}
 \pause
 \item \uured{Break complex work into checkable steps.}
+\pause
 \item For reasoning models, explicitly requesting every reasoning step may not improve results.
+\pause
 \item \uured{Use a small, diverse set of representative examples:}
 \begin{itemize}
 \item Complete report: ``Revenue grew by $25\%$ ($80$ to $100$ million).''
 \item Missing information: ``The prior-year figure is missing.''
 \item Ambiguous request: ``Do you mean revenue or profit?''
 \end{itemize}
+\pause
 \item \uured{Separate instructions and examples clearly.}
+\pause
+\item \uured{But this is constantly changing.}
 \end{itemize}
 
 {\footnotesize Guidance: Anthropic (2025), \href{https://www.anthropic.com/research/effective-context-engineering-for-ai-agents}{Effective context engineering for AI agents}; OpenAI, \href{https://developers.openai.com/api/docs/guides/reasoning}{Reasoning models}.}
@@ -1144,8 +1172,11 @@ Prompt engineering designs instructions, examples and context.
 \setlength{\parskip}{1.5mm}
 \begin{enumerate}
 \item Choose a metric and separate demonstration, validation and test examples.
+\pause
 \item Compare smaller and larger models and available reasoning budgets on the same validation report questions. Measure quality, response time and cost per completed task.
+\pause
 \item Record the model, prompt, decoding settings, tools and reasoning budget.
+\pause
 \item Freeze the chosen configuration, then evaluate on the untouched test set.
 \end{enumerate}
 Choosing a model, prompt or system configuration is model selection, even with fixed model weights.
