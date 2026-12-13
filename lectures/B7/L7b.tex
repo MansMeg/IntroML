@@ -212,8 +212,9 @@ The examples specify the labels in the prompt; the model weights stay fixed.
 \end{frame}
 
 \begin{frame}{In-context learning (ICL)}
+\setlength{\parskip}{1.5mm}
 
-"In context learning is a paradigm that allows language models to learn tasks given only a few examples in the form of demonstrations." (Dong et al., 2023)
+"In context learning is a paradigm that allows language models to learn tasks given only a few examples in the form of demonstrations." (\href{https://arxiv.org/abs/2301.00234}{Dong et al., 2023})
 
 \begin{itemize}
 \item Learning tasks in the actual \uured{context} (previous tokens).
@@ -238,7 +239,6 @@ where $I$ are the general instructions and $\theta$ are fixed pre-trained parame
 
 \end{itemize}
 
-% TODO: A comprehensive review of ICL has been presented in the survey paper [50], and we suggest the readers refer- ring to it for a more general, detailed discussion on this topic.
 % In-context learning
 % 6.1 Zhao
 
@@ -365,7 +365,6 @@ Generated text can be fluent yet false or unsupported.
 \caption{Hallucinations (Zhao et al., 2023, Figure 14)}
 \end{figure}
 
-% TODO: Fix image (remove yellow)
 
 \end{frame}
 
@@ -453,7 +452,6 @@ Generated text can be fluent yet false or unsupported.
 
 
 \begin{frame}{Architecture}
-% TODO: Add images from the Illustrated GPT-2
 
 \begin{itemize}
 \item The LLMs considered here use \uured{decoder-only} transformers.
@@ -477,7 +475,6 @@ Generated text can be fluent yet false or unsupported.
 
 
 \begin{frame}{The GPT Architecture}
-% TODO: Add images from the Illustrated GPT-2
 
 \begin{figure}[h]
 \centering
@@ -494,7 +491,6 @@ Generated text can be fluent yet false or unsupported.
 \end{frame}
 
 \begin{frame}{The GPT input and output}
-% TODO: Add images from the Illustrated GPT-2
 
 \begin{figure}[h]
 \centering
@@ -511,7 +507,6 @@ Generated text can be fluent yet false or unsupported.
 
 
 \begin{frame}{The (masked) self attention}
-% TODO: Add images from the Illustrated GPT-2
 
 \begin{figure}[h]
 \centering
@@ -528,7 +523,6 @@ Generated text can be fluent yet false or unsupported.
 
 
 \begin{frame}{The GPT output}
-% TODO: Add images from the Illustrated GPT-2
 
 Generate a token, append it to the context, and repeat.
 
@@ -560,7 +554,6 @@ Generate a token, append it to the context, and repeat.
 %\caption{Common configurations (Zhou et al., 2023)}
 %\end{figure}
 %where "sublayer" indicates the previous layer in the network.
-% TODO: Show sublayer mathematically
 
 %\end{frame}
 
@@ -777,7 +770,6 @@ A fixed tokenizer maps text to token IDs $x_1,\ldots,x_n$.
 
 \subsection{Instruction tuning}
 
-% TODO: Add example of instruction tuning from instructGPT paper
 
 \begin{frame}{Instruction tuning/following}
 
@@ -807,6 +799,24 @@ A fixed tokenizer maps text to token IDs $x_1,\ldots,x_n$.
 
 \end{frame}
 
+\begin{frame}{Instruction tuning: A training example}
+
+\begin{itemize}
+\item \uured{Instruction $I$:} Classify the review as positive or negative.
+\item \uured{Input $x$:} ``A wonderful film.''
+\item \uured{Target response $y$:} \texttt{positive}
+\end{itemize}
+\pause
+\begin{itemize}
+\item Compute the loss on the target response tokens; the instruction and input provide context.
+\item Training updates $\theta$ to make the target response more likely.
+\item In ICL, examples enter the prompt and weights stay fixed.
+\end{itemize}
+
+{\footnotesize Illustrative example of supervised fine-tuning; see Ouyang et al. (2022), \href{https://arxiv.org/abs/2203.02155}{InstructGPT}.}
+
+\end{frame}
+
 \begin{frame}{Instruction tuning training}
 
 % instruction tuning (discussed in Section 5.1)
@@ -822,7 +832,6 @@ Here $I$ is the instruction, $x$ the input, and $y$ the target response.
 
 \end{frame}
 
-% TODO: Add slide on LoRA here.
 
 %\begin{frame}{Fine-tuning Llama}
 
@@ -1147,7 +1156,6 @@ The report is absent from both its training data and the prompt.
 
 \end{frame}
 
-% TODO: Add See Zhou et al. (2023), Table 14.
 
 
 
