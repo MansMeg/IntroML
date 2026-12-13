@@ -256,7 +256,7 @@ q(z_T\mid x)=\mathcal N(\sqrt{\alpha_T}x,(1-\alpha_T)I)
 \begin{itemize}
 \item Goal: reverse the noise process
 \[
-p(z_{t-1} \mid z_t)
+q(z_{t-1} \mid z_t)
 \]
 \item Exact reverse distribution is generally intractable
 \item During training, $x$ is known: $q(z_{t-1}\mid z_t,x)$ is a tractable Gaussian for $t>1$
@@ -368,7 +368,7 @@ q(z_{t-1}\mid z_t,x)
 \propto q(z_t\mid z_{t-1})\,q(z_{t-1}\mid x).
 \]
 
-{\footnotesize Bishop \& Bishop (2024), Eqs. 20.13--20.17.}
+{\footnotesize Bishop \& Bishop (2024), Eqs. 20.4, 20.6, and 20.13--20.14.}
 
 \end{frame}
 
@@ -404,7 +404,7 @@ Recall $\alpha_t=\prod_{\tau=1}^{t}(1-\beta_\tau)$.
 \item $\sigma_t^2$ describes the remaining uncertainty about $z_{t-1}$.
 \end{itemize}
 
-{\footnotesize Bishop \& Bishop (2024), Eqs. 20.15--20.17 and 20.33.}
+{\footnotesize Bishop \& Bishop (2024), Eqs. 20.15--20.17.}
 
 \end{frame}
 
@@ -416,8 +416,10 @@ Recall $\alpha_t=\prod_{\tau=1}^{t}(1-\beta_\tau)$.
 \pause
 \item During generation, $x$ is unavailable. We use the learned reverse model $p(z_{t-1}\mid z_t,w)$.
 \pause
-\item \uured{Training:} the KL penalty compares this known mean $m_t(x,z_t)$ from $q(z_{t-1}\mid z_t,x)$ with the learned reverse mean $\mu_t(z_t,w)$ from $p(z_{t-1}\mid z_t,w)$.
+\item \uured{Training:} the KL penalty compares this known mean $m_t(x,z_t)$ from $q(z_{t-1}\mid z_t,x)$ with the learned reverse mean $\mu(z_t,w,t)$ from $p(z_{t-1}\mid z_t,w)$.
 \end{itemize}
+
+{\footnotesize Bishop \& Bishop (2024), Eqs. 20.18 and 20.33.}
 \end{frame}
 
 
@@ -461,31 +463,46 @@ give a larger ELBO.
 \small
 \setlength{\parskip}{1mm}
 
-ELBO terms depending on $w$: reconstruction ($t=1$) and
-KL terms matching reverse distributions ($t>1$).
-\pause
-
-During training, we know $x$ and the forward Gaussian noising process.
-We can therefore calculate $q(z_{t-1}\mid z_t,x)$ analytically,
-including its mean $m_t=m_t(x,z_t)$:
+For $t>1$, the KL penalties subtracted in $\mathcal L(w;x)$ become
+squared errors between the means:
 \[
 \begin{aligned}
 &D_{\mathrm{KL}}\!\left(q(z_{t-1}\mid z_t,x)\,\|\,p(z_{t-1}\mid z_t,w)\right)\\
-&\qquad=\frac{1}{2\beta_t}\|m_t-\mu(z_t,w,t)\|^2+C_t.
+&\qquad=\frac{1}{2\beta_t}\|m_t(x,z_t)-\mu(z_t,w,t)\|^2+C_t.
 \end{aligned}
 \]
-$C_t$ is independent of $w$: training matches the means.
+$C_t$ is independent of $w$: training penalizes errors in the learned mean.
+
+{\footnotesize Bishop \& Bishop (2024), Eq. 20.33.}
+
+\end{frame}
+
+%--------------------------------------------------------
+
+\begin{frame}
+\frametitle{Predicting the Noise}
+\setlength{\parskip}{1.5mm}
+
+Create a noisy training image using a known noise vector:
+\[
+z_t=\sqrt{\alpha_t}x+\sqrt{1-\alpha_t}\,\varepsilon,
+\qquad\varepsilon\sim\mathcal N(0,I).
+\]
 \pause
 
-Parameterize $\mu$ using a noise predictor $g(z_t,w,t)$.
-The same KL becomes
+Train a neural network to predict that noise:
 \[
-c_t\|\varepsilon-g(z_t,w,t)\|^2+C_t,
-\qquad c_t=\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}.
+\widehat\varepsilon=g(z_t,w,t).
 \]
-The $t=1$ reconstruction term also gives a noise-prediction squared error.
 
-{\footnotesize Bishop \& Bishop (2024), Eqs. 20.32--20.39.}
+\begin{itemize}
+\item \uured{Inputs:} $z_t,t$. \uured{Target:} the known $\varepsilon$.
+\pause
+\item $\varepsilon$ is the aggregate noise in this equation, rather than the last forward-step increment.
+\item Use the same network parameters $w$ at every timestep.
+\end{itemize}
+
+{\footnotesize Bishop \& Bishop (2024), Eq. 20.8 and Sec. 20.2.4.}
 
 \end{frame}
 
@@ -495,14 +512,8 @@ The $t=1$ reconstruction term also gives a noise-prediction squared error.
 \frametitle{Why Predict the Noise?}
 \setlength{\parskip}{1.5mm}
 
-We create the noisy training image ourselves:
-\[
-z_t=\sqrt{\alpha_t}x+\sqrt{1-\alpha_t}\,\varepsilon,
-\qquad\varepsilon\sim\mathcal N(0,I).
-\]
-
 \begin{itemize}
-\item We know the target $\varepsilon$ for every training example.
+\item Adding noise ourselves provides a known training target.
 \pause
 \item The target has the same standard Gaussian distribution at every noise level $t$.
 \pause
@@ -514,25 +525,64 @@ z_t=\sqrt{\alpha_t}x+\sqrt{1-\alpha_t}\,\varepsilon,
 \item Predicting noise is a useful parameterization of denoising. Ho et al. (2020) found improved sample quality.
 \end{itemize}
 
-{\footnotesize Bishop \& Bishop (2024), Sec. 20.2.4.}
+{\footnotesize Bishop \& Bishop (2024), Sec. 20.2.4 and Eq. 20.34.}
 
 \end{frame}
 
 %--------------------------------------------------------
 
 \begin{frame}
-\frametitle{Predicting Noise Instead of Data}
+\frametitle{From Noise to the Reverse Mean}
+\small
+\setlength{\parskip}{1.5mm}
 
-Key idea:
-\begin{itemize}
-\item $g(z_t,w,t)$ predicts the aggregate noise $\varepsilon$ in the closed-form noising equation, not just the last noise increment
-\item Convert this prediction into the reverse-process mean:
-\end{itemize}
+The known conditional mean can be written using the sampled noise:
+\[
+m_t(x,z_t)=\frac{1}{\sqrt{1-\beta_t}}
+\left[z_t-\frac{\beta_t}{\sqrt{1-\alpha_t}}\varepsilon\right].
+\]
+\pause
+
+Replace the known noise by its network prediction to define the learned mean:
 \[
 \mu(z_t,w,t)=\frac{1}{\sqrt{1-\beta_t}}
 \left[z_t-\frac{\beta_t}{\sqrt{1-\alpha_t}}g(z_t,w,t)\right].
 \]
-{\footnotesize Bishop \& Bishop (2024), Eq. 20.36.}
+\pause
+
+Train $g$. The formula determines the reverse mean $\mu$.
+
+{\footnotesize Bishop \& Bishop (2024), Eqs. 20.35--20.36.}
+
+\end{frame}
+
+%--------------------------------------------------------
+
+\begin{frame}
+\frametitle{From Mean Error to Noise Error}
+\small
+\setlength{\parskip}{1.5mm}
+
+For $t>1$, substitute the two mean formulas into Eq. 20.33:
+\[
+\begin{aligned}
+&D_{\mathrm{KL}}\!\left(q(z_{t-1}\mid z_t,x)\,\|\,p(z_{t-1}\mid z_t,w)\right)\\
+&\qquad=c_t\|\varepsilon-g(z_t,w,t)\|^2+C_t,
+\end{aligned}
+\]
+where
+\[
+c_t=\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}.
+\]
+\pause
+
+\begin{itemize}
+\item The KL penalties become weighted errors in the predicted noise. $C_t$ is independent of $w$.
+\pause
+\item At $t=1$, minimizing $-\log p(x\mid z_1,w)$ also gives a weighted squared noise error.
+\end{itemize}
+
+{\footnotesize Bishop \& Bishop (2024), Eqs. 20.37 and 20.39.}
 
 \end{frame}
 
@@ -556,7 +606,7 @@ J_{\mathrm{simple}}(w)=
 \item Drops time-dependent ELBO weights: this is a reweighted objective
 \end{itemize}
 
-{\footnotesize Bishop \& Bishop (2024), Eq. 20.40.}
+{\footnotesize Bishop \& Bishop (2024), Eq. 20.40, as an expected loss to minimize.}
 
 \end{frame}
 
@@ -600,7 +650,7 @@ without simulating a full chain.
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.95\textwidth]{fig/Algo_20_1_training.png}
-\caption{Algorithm 20.1 from Bishop \& Bishop (2024).}
+\caption{Algorithm 20.1 from Bishop \& Bishop (2024). Its loss $\mathcal L$ corresponds to our $\ell$.}
 \end{figure}
 
 \end{frame}
