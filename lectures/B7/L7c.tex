@@ -471,14 +471,14 @@ D_{\mathrm{KL}}\!\left(q(z_{t-1}\mid z_t,x)\,\|\,p(z_{t-1}\mid z_t,w)\right)
 \item \uured{Reconstruction reward:} high probability for $x$ in the final reverse step.
 \pause
 \item \uured{KL penalties:} mismatch between each known conditional $q(z_{t-1}\mid z_t,x)$ and the learned reverse model $p(z_{t-1}\mid z_t,w)$.
-\item $C^{(1)}(x)$ is independent of $w$ because the forward process and prior are fixed.
-\end{itemize}
 \pause
-
-\uured{Key connection:} holding other terms fixed, smaller KL penalties
+\item $C^{(1)}(x)$ is independent of $w$ because the forward process is fixed.
+\pause
+\item \uured{Key connection:} holding other terms fixed, smaller KL penalties
 give a larger ELBO.
+\end{itemize}
 
-{\footnotesize Bishop \& Bishop (2024), Eq. 20.32 (up to terms constant in $w$).}
+{\footnotesize Bishop \& Bishop (2024), Eq. 20.32.}
 
 \end{frame}
 
