@@ -32,7 +32,9 @@ Note that aiming for VG might mean that you need to put in more hours than the e
 
 ### Oral exams
 
-Each assignment is additionally examined through an oral exam. You may be examined on one to three assignments per examination session, chosen from the written assignments you have already submitted in Studium. See the [oral exam instructions and questions](oral_exam/oral_exam_q.pdf) for the full rules and all eight assignment question banks.
+Each assignment is additionally examined through an oral exam. During the course, you may be examined on one to three assignments per examination session, chosen from the written assignments you have already submitted in Studium.
+
+There will be one catch-up oral examination session after the course, held no earlier than 14 days after the course ends. At this session, you may be examined on all outstanding assignments. See the [oral exam instructions and questions](oral_exam/oral_exam_q.pdf) for the full rules and all eight assignment question banks.
 
 ### Seminars
 
